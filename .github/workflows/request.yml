@@ -1,0 +1,43 @@
+name: Trip request
+
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: flight-data
+
+jobs:
+  check:
+    # Only trips and replies from people, never from the bot's own comments.
+    if: github.event.sender.type == 'User' && contains(github.event.issue.body, '<!-- fare-watch -->')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Check prices and send alerts
+        run: python3 tracker/flights.py event
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FLIGHT_USERS: ${{ vars.FLIGHT_USERS }}
+      - name: Save prices
+        if: always()
+        run: bash tracker/save.sh
+      - name: Keep the daily check switched on
+        # GitHub turns schedules off after 60 quiet days; a new trip turns it back on.
+        if: github.event.sender.login == github.repository_owner
+        run: gh workflow enable daily.yml || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
