@@ -638,7 +638,119 @@
    "sellers": null,
    "problem": null,
    "open": false
+  },
+  "5": {
+   "issue": 5,
+   "trip": {
+    "from": "BLR",
+    "to": "IXL",
+    "depart": "2026-12-28",
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [
+    {
+     "date": "2026-12-17",
+     "price": 15738,
+     "airline": "IndiGo"
+    }
+   ],
+   "latest": {
+    "checked": "2026-12-17T16:01:54Z",
+    "price": 15738,
+    "flights": [
+     {
+      "price": 15738,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 836",
+       "6E 6429"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-28 05:35",
+      "to": "IXL",
+      "arrives": "2026-12-28 13:15",
+      "minutes": 460,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 15738,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 2313",
+       "6E 2355"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-28 00:30",
+      "to": "IXL",
+      "arrives": "2026-12-28 09:05",
+      "minutes": 515,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 15738,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6012",
+       "6E 2355"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-28 22:55",
+      "to": "IXL",
+      "arrives": "2026-12-29 09:05",
+      "minutes": 610,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 17472,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 844",
+       "6E 6429"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-28 06:45",
+      "to": "IXL",
+      "arrives": "2026-12-28 13:15",
+      "minutes": 390,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     }
+    ],
+    "level": "typical",
+    "usual": [
+     12500,
+     17500
+    ],
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTI4agcIARIDQkxScgcIARIDSVhMQAFIAXABmAEC&tfu=EgIIAg"
+   },
+   "sellers": null,
+   "problem": null,
+   "open": true
   }
  },
- "updated": "2026-12-17T15:42:52Z"
+ "updated": "2026-12-17T16:02:05Z"
 }
