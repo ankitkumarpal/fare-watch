@@ -291,7 +291,7 @@ function showConnect(problem = "") {
 }
 
 function setUpConnect() {
-  const details = { name: "Fare Watch page", description: "Lets the Fare Watch page start and stop trips.", target_name: owner, expires_in: 366, issues: "write" };
+  const details = { name: "Fare Watch page", description: "Lets the Fare Watch page start and stop trips.", target_name: owner, expires_in: 365, issues: "write" };
   $("token-link").href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams(details)}`;
   $("repo-name").textContent = repo.split("/")[1];
   $("connection").hidden = !token;
