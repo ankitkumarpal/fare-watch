@@ -3,118 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<title>Fare Watch</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<title>Fare Watch has moved</title>
+<link rel="canonical" href="https://fare-watch-one.vercel.app/">
+<script>
+  // The earlier page kept a GitHub token in the browser. It is no longer needed.
+  try { localStorage.removeItem("fare-watch-token"); } catch { /* storage is blocked */ }
+  location.replace("https://fare-watch-one.vercel.app/");
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://fare-watch-one.vercel.app/"></noscript>
 </head>
 <body>
-<header class="sign">
-  <div class="wrap sign-row">
-    <img src="icon.svg" alt="" width="44" height="44">
-    <h1>Fare Watch</h1>
-    <a id="repo-link" hidden>View on GitHub</a>
-  </div>
-</header>
-
-<main class="wrap">
-  <p id="notice" class="notice" role="status" hidden></p>
-
-  <form id="trip-form" class="panel" novalidate>
-    <h2>Where are you flying?</h2>
-    <p id="form-error" class="error" role="alert" hidden></p>
-    <div class="grid route">
-      <div class="field">
-        <label for="from">From</label>
-        <div class="combo">
-          <input id="from" role="combobox" aria-expanded="false" aria-controls="from-list" aria-autocomplete="list" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a city" required>
-          <div id="from-list" class="options-list" role="listbox" aria-label="From: suggested cities" hidden></div>
-        </div>
-      </div>
-      <button type="button" id="swap" class="swap" aria-label="Swap From and To">⇄</button>
-      <div class="field">
-        <label for="to">To</label>
-        <div class="combo">
-          <input id="to" role="combobox" aria-expanded="false" aria-controls="to-list" aria-autocomplete="list" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a city" required>
-          <div id="to-list" class="options-list" role="listbox" aria-label="To: suggested cities" hidden></div>
-        </div>
-      </div>
-      <label class="field departs">Departs
-        <input id="depart" type="date" required>
-      </label>
-      <label class="field returns">Returns <span class="hint">leave empty for one way</span>
-        <input id="return" type="date">
-      </label>
-    </div>
-    <div class="grid options">
-      <label class="field">Adults
-        <select id="adults"></select>
-      </label>
-      <label class="field">Cabin
-        <select id="cabin">
-          <option value="economy">Economy</option>
-          <option value="premium economy">Premium economy</option>
-          <option value="business">Business</option>
-          <option value="first">First</option>
-        </select>
-      </label>
-      <label class="field">Stops
-        <select id="stops">
-          <option value="any">Any number</option>
-          <option value="nonstop">Nonstop only</option>
-          <option value="1 or fewer">1 or fewer</option>
-          <option value="2 or fewer">2 or fewer</option>
-        </select>
-      </label>
-      <label class="field">Currency
-        <select id="currency"></select>
-      </label>
-    </div>
-    <div class="submit-row">
-      <label class="check"><input id="daily" type="checkbox" checked> Send me the lowest price every day until I stop it</label>
-      <button type="submit" class="primary">Compare prices</button>
-    </div>
-    <p class="hint">Prices appear below in about a minute.</p>
-  </form>
-
-  <section id="connect" class="panel" aria-labelledby="connect-title" hidden>
-    <h2 id="connect-title" tabindex="-1">Connect this page once</h2>
-    <p>To search for you and show prices here, this page needs a GitHub access token. It only lets the page start and stop trips in this app.</p>
-    <ol>
-      <li><a id="token-link" target="_blank" rel="noopener">Open the token form on GitHub</a>. The name and permission are already filled in.</li>
-      <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b id="repo-name"></b>.</li>
-      <li>Press <b>Generate token</b>, copy the token and paste it here.</li>
-    </ol>
-    <p><b>Already connected in another browser?</b> Skip these steps. Open Fare Watch there, press <b>Copy token</b> at the bottom of the page, and paste it here.</p>
-    <form id="token-form" class="token-row" novalidate>
-      <label class="field">GitHub access token
-        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-      </label>
-      <button type="submit" class="primary">Connect</button>
-    </form>
-    <p id="token-error" class="error" role="alert" hidden></p>
-    <p class="hint">The token is kept in this browser and sent only to GitHub. You only need to connect to search or to stop alerts; saved prices show without it.</p>
-  </section>
-
-  <section aria-labelledby="trips-title">
-    <div class="trips-head">
-      <h2 id="trips-title">Your trips</h2>
-      <button type="button" id="refresh" class="quiet">Refresh</button>
-    </div>
-    <p id="quota" class="hint" hidden></p>
-    <p id="live" class="visually-hidden" role="status"></p>
-    <div id="trips"></div>
-  </section>
-</main>
-
-<footer class="wrap hint">
-  <p>Fares come from Google Flights and can change before you book. Always confirm the final price with the seller.</p>
-  <div id="connection" class="actions" hidden>
-    <button type="button" id="copy-token">Copy token for another browser</button>
-    <button type="button" id="disconnect">Disconnect this browser</button>
-  </div>
-</footer>
-<script type="module" src="app.js"></script>
+<p>Fare Watch has moved to <a href="https://fare-watch-one.vercel.app/">fare-watch-one.vercel.app</a>.</p>
 </body>
 </html>

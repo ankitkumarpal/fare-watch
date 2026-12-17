@@ -3,6 +3,8 @@
 Compare flight prices and get the lowest fare every day, by email and on your phone, until you stop it.
 The code and the daily price check run on GitHub. The page and its small server run on Vercel's free plan, so nobody has to sign in to use the page.
 
+**Open it: [fare-watch-one.vercel.app](https://fare-watch-one.vercel.app)**
+
 ## Set it up once
 
 1. **Get a flight-price key.** Create a free account at [serpapi.com](https://serpapi.com/users/sign_up) and copy the API key. The free plan covers 250 searches a month.
@@ -35,7 +37,7 @@ Behind the scenes, each trip is one GitHub issue. Open means daily alerts are on
 |---|---|
 | `site/` | The web page |
 | `api/trips.py` | The small server that starts, lists and stops trips |
-| `docs/` | The earlier GitHub Pages version of the page |
+| `docs/` | Forwards the earlier GitHub Pages address to the new one |
 | `tracker/flights.py` | Checks prices, compares sellers, sends alerts |
 | `.github/workflows/request.yml` | Runs when a trip is created, reopened, closed or replied to |
 | `.github/workflows/daily.yml` | Runs every day |
