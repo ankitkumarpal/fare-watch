@@ -127,7 +127,8 @@
     "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTE3agcIARIDQkxScgcIARIDTEtPQAFIAXABmAEC&tfu=EgIIAg"
    },
    "sellers": null,
-   "problem": null
+   "problem": null,
+   "open": false
   },
   "2": {
    "issue": 2,
@@ -311,5 +312,5 @@
    "open": false
   }
  },
- "updated": "2026-12-17T15:07:59Z"
+ "updated": "2026-12-17T15:08:09Z"
 }
