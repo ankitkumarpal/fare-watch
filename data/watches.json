@@ -1,1 +1,26 @@
-{"watches": {}}
+{
+ "watches": {
+  "1": {
+   "issue": 1,
+   "trip": {
+    "from": "BLR",
+    "to": "LKO",
+    "depart": "2026-12-17",
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [],
+   "latest": null,
+   "sellers": null,
+   "problem": {
+    "date": "2026-12-17",
+    "text": "The flight-price key is missing. Add a repository secret named SERPAPI_KEY, then comment **check** here."
+   }
+  }
+ },
+ "updated": "2026-12-17T14:46:40Z"
+}
