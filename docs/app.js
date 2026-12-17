@@ -9,10 +9,14 @@ const FREE_SEARCHES = 250;          // SerpApi free plan, per month
 const SEARCHES_PER_ALERT = 35;      // one a day, plus seller checks when a new low appears
 const WAIT_MS = 6 * 60 * 1000;      // a first check normally finishes well within this
 
+const TOKEN_KEY = "fare-watch-token";
 const $ = (id) => document.getElementById(id);
 const repo = findRepo();
-const POLL_MS = 30 * 1000;
-let pollTimer = null, pollUntil = 0, lastRefresh = 0, opened = new Set(), views = {};
+const owner = repo?.split("/")[0];
+let token = readToken(), afterConnect = null;
+let fresh = new Map();               // issues this page just changed, newer than GitHub's list may be
+let rechecking = new Map();          // trip number -> when its alerts were restarted here
+let pollTimer = null, pollUntil = 0, lastRefresh = 0, drawn = "", opened = new Set(), views = {};
 
 /* ---------- Where this page lives ---------- */
 
@@ -23,21 +27,46 @@ function findRepo() {
   return /^[\w-]+\/[\w.-]+$/.test(asked) ? asked : null;   // local preview against a real repository
 }
 
-async function api(path, accept = "application/vnd.github+json") {
-  const res = await fetch(`https://api.github.com/repos/${repo}${path}`, { headers: { Accept: accept }, cache: "no-cache" });
+function readToken() {
+  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
+}
+function keepToken(value) {
+  token = value;
+  try { value ? localStorage.setItem(TOKEN_KEY, value) : localStorage.removeItem(TOKEN_KEY); } catch { /* kept for this visit only */ }
+  $("disconnect").hidden = !value;
+}
+
+class NeedsToken extends Error {}
+
+async function api(path, { accept = "application/vnd.github+json", method = "GET", body } = {}) {
+  const headers = { Accept: accept };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`https://api.github.com/repos/${repo}${path}`,
+    { method, headers, cache: "no-store", body: body && JSON.stringify(body) });
   if (res.ok) return res.json();
-  throw new Error(`Your trips could not be loaded from GitHub (error ${res.status}).`);
+  if (token && res.status === 401) {
+    keepToken(null);
+    throw new NeedsToken("Your GitHub token has expired or was removed. Create a new one to keep searching from this page.");
+  }
+  if (method !== "GET" && (res.status === 403 || res.status === 404)) {
+    keepToken(null);
+    throw new NeedsToken(`GitHub did not accept this token for ${repo.split("/")[1]}. Create a new one and check that this repository is selected.`);
+  }
+  throw new Error(method === "GET" ? `Your trips could not be loaded from GitHub (error ${res.status}).` : `GitHub could not save that (error ${res.status}). Try again in a minute.`);
 }
 
 async function loadTrips() {
   if (!repo) return (await fetch("sample.json")).json();
-  const owner = encodeURIComponent(repo.split("/")[0]);
   const [issues, saved] = await Promise.allSettled([
-    api(`/issues?state=all&per_page=100&creator=${owner}`),
-    api("/contents/data/watches.json?ref=main", "application/vnd.github.raw+json")]);
+    api(`/issues?state=all&per_page=100&creator=${encodeURIComponent(owner)}`),
+    api("/contents/data/watches.json?ref=main", { accept: "application/vnd.github.raw+json" })]);
   const watches = saved.status === "fulfilled" ? saved.value.watches : await loadSavedCopy(saved.reason);
   if (issues.status === "fulfilled") {
-    return { issues: issues.value.filter((i) => !i.pull_request && (i.body || "").includes(MARKER)), watches };
+    const found = new Map(issues.value.filter((i) => !i.pull_request && (i.body || "").includes(MARKER)).map((i) => [i.number, i]));
+    for (const [number, issue] of fresh) {
+      if (!found.has(number) || found.get(number).updated_at < issue.updated_at) found.set(number, issue);
+    }
+    return { issues: [...found.values()], watches };
   }
   // GitHub allows about 60 of these requests an hour per network, so fall back to what the last check saved.
   return { limited: true, watches, issues: Object.values(watches).map((w) => ({ number: w.issue, state: w.open === false ? "closed" : "open",
@@ -236,10 +265,86 @@ function submitTrip(event) {
   const body = [`From: ${from.code}`, `To: ${to.code}`, `Depart: ${depart}`, `Return: ${back || "one way"}`,
     `Adults: ${form.adults}`, `Cabin: ${form.cabin}`, `Stops: ${form.stops}`, `Currency: ${form.currency}`,
     `Daily alerts: ${$("daily").checked ? "yes" : "no"}`, "",
-    "Press Create to start. Close this issue at any time to stop the alerts.", MARKER].join("\n");
-  window.open(`https://github.com/${repo}/issues/new?${new URLSearchParams({ title, body })}`, "_blank", "noopener");
-  showNotice("Press Create on the GitHub page that just opened. This page is watching for your trip.");
-  startPolling();
+    "Started from the Fare Watch page. Close this issue at any time to stop the alerts.", MARKER].join("\n");
+  connected(() => startTrip(title, body));
+}
+
+/* ---------- Connecting to GitHub, and changing trips ---------- */
+
+/* Runs the action now, or as soon as the page is connected. */
+async function connected(action) {
+  if (!token) { afterConnect = action; return showConnect(); }
+  try {
+    await action();
+  } catch (err) {
+    if (err instanceof NeedsToken) { afterConnect = action; return showConnect(err.message); }
+    showNotice(err instanceof TypeError ? "GitHub could not be reached. Check your connection and try again." : err.message);
+  }
+}
+
+function showConnect(problem = "") {
+  $("token-error").textContent = problem;
+  $("token-error").hidden = !problem;
+  $("connect").hidden = false;
+  $("connect").scrollIntoView({ block: "center" });
+  $("connect-title").focus({ preventScroll: true });
+}
+
+function setUpConnect() {
+  const details = { name: "Fare Watch page", description: "Lets the Fare Watch page start and stop trips.", target_name: owner, expires_in: 366, issues: "write" };
+  $("token-link").href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams(details)}`;
+  $("repo-name").textContent = repo.split("/")[1];
+  $("disconnect").hidden = !token;
+  $("disconnect").addEventListener("click", () => { keepToken(null); showNotice("This browser is disconnected. Your daily alerts keep running."); });
+  $("token-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const value = $("token").value.trim(), button = event.submitter || $("token-form").querySelector("button");
+    const fail = (text) => { $("token-error").textContent = text; $("token-error").hidden = false; };
+    if (!/^github_pat_\w{20,}$/.test(value)) return fail("That is not the right kind of token. It should start with github_pat_.");
+    button.disabled = true;
+    try {
+      const res = await fetch("https://api.github.com/user", { headers: { Authorization: `Bearer ${value}` }, cache: "no-store" });
+      if (!res.ok) return fail("GitHub does not recognise this token. Copy it again, in full.");
+      const { login } = await res.json();
+      if (login.toLowerCase() !== owner.toLowerCase()) return fail(`This token belongs to ${login}. Only ${owner} can start trips here.`);
+    } catch {
+      return fail("GitHub could not be reached. Check your connection and try again.");
+    } finally {
+      button.disabled = false;
+    }
+    keepToken(value);
+    $("token").value = "";
+    $("token-error").hidden = $("connect").hidden = true;
+    const action = afterConnect;
+    afterConnect = null;
+    if (action) connected(action); else refresh();
+  });
+}
+
+async function startTrip(title, body) {
+  const button = $("trip-form").querySelector(".primary");
+  button.disabled = true;
+  try {
+    const issue = await api("/issues", { method: "POST", body: { title, body } });
+    fresh.set(issue.number, issue);
+    opened.add(`f${issue.number}`);      // show the fares without another click
+    showNotice("");
+    $("live").textContent = "Looking up fares.";
+    await refresh();
+    document.querySelector(`[data-trip="${issue.number}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    startPolling();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function switchAlerts(issue, on) {
+  const changed = await api(`/issues/${issue.number}`, { method: "PATCH", body: { state: on ? "open" : "closed" } });
+  fresh.set(issue.number, changed);
+  if (on) rechecking.set(issue.number, changed.updated_at);
+  $("live").textContent = on ? "Alerts are on." : "Alerts are stopped.";
+  await refresh();
+  if (on) startPolling();
 }
 
 /* ---------- Price history chart ---------- */
@@ -383,9 +488,25 @@ function priceFacts(watch) {
     el("p", {}, el("a", { href: latest.link, target: "_blank", rel: "noopener" }, "Open in Google Flights")));
 }
 
+const isRechecking = (issue, watch) => rechecking.has(issue.number)
+  && ![watch?.latest?.checked, watch?.problem?.at].some((time) => time > rechecking.get(issue.number));
+const progress = (text) => el("div", {}, el("p", { className: "waiting" }, text), el("div", { className: "progress" }));
+
+function switchButton(issue, trip, on) {
+  const button = el("button", { type: "button" }, on ? "Stop alerts" : trip?.daily ? "Restart alerts" : "Get daily alerts");
+  button.addEventListener("click", async () => {
+    if (!repo) return showNotice("This is a preview with sample data, so there are no alerts to change.");
+    button.disabled = true;
+    await connected(() => switchAlerts(issue, !on));
+    button.disabled = false;
+  });
+  return button;
+}
+
 function tripCard(issue, watch) {
   const on = issue.state === "open", trip = watch?.trip;
-  const card = el("article", { className: "panel trip" });
+  const card = el("article", { className: "panel trip", "data-trip": issue.number });
+  const again = on && isRechecking(issue, watch);
   const details = trip && [trip.return ? `${longDay(trip.depart)} to ${longDay(trip.return)}` : `${longDay(trip.depart)}, one way`,
     `${trip.adults} adult${trip.adults > 1 ? "s" : ""}`, trip.cabin, trip.stops === "any" ? null : trip.stops === "nonstop" ? "nonstop" : `${trip.stops} stops`]
     .filter(Boolean).join(" · ");
@@ -394,17 +515,17 @@ function tripCard(issue, watch) {
     el("div", {}, el("h3", {}, trip ? `${cityOf(trip.from)} (${trip.from}) to ${cityOf(trip.to)} (${trip.to})` : issue.title),
       details && el("p", {}, details)),
     el("div", { className: "actions" }, el("span", { className: `state ${on ? "on" : ""}` }, state),
-      el("a", { href: issue.html_url, target: "_blank", rel: "noopener",
-        title: on ? "Opens GitHub. Press “Close issue” there." : "Opens GitHub. Press “Reopen issue” there." },
-        on ? "Stop alerts" : trip?.daily ? "Restart alerts" : "Get daily alerts"))));
+      switchButton(issue, trip, on))));
 
-  if (watch?.problem && on) card.append(el("p", { className: "waiting error" }, `The last check did not work. ${watch.problem.text.replace(/\*/g, "")}`));
+  if (again) card.append(progress("Checking the price again."));
+  else if (watch?.problem && on) card.append(el("p", { className: "waiting error" }, `The last check did not work. ${watch.problem.text.replace(/\*/g, "")}`));
   if (!watch?.latest) {
     if (!watch?.problem) {
       const late = Date.now() - new Date(issue.updated_at || issue.created_at) > WAIT_MS;
       card.append(el("p", { className: "waiting" }, late
         ? ["This is taking longer than usual. ", el("a", { href: `https://github.com/${repo}/actions`, target: "_blank", rel: "noopener" }, "See what happened on GitHub"), "."]
-        : "Looking up fares. This usually takes a minute or two."));
+        : "Looking up fares. This usually takes about a minute."));
+      if (!late) card.append(el("div", { className: "progress" }));
     }
     return card;
   }
@@ -444,30 +565,37 @@ async function refresh() {
   const rank = (i) => (i.state === "open" ? (data.watches[i.number]?.latest ? 1 : 0) : 2);
   const trips = data.issues.filter((i) => i.state === "open" || data.watches[i.number]?.latest)
     .sort((a, b) => rank(a) - rank(b) || b.number - a.number);
+  const isWaiting = (i) => i.state === "open" && (isRechecking(i, data.watches[i.number]) || !(data.watches[i.number]?.latest || data.watches[i.number]?.problem));
+  const waiting = trips.some(isWaiting);
+  // Redraw only when something changed, so a table being read does not jump while the page waits for prices.
+  const picture = JSON.stringify([trips.map((i) => [i.number, i.state]), data.watches, trips.filter(isWaiting).map((i) => [i.number, Date.now() - new Date(i.updated_at) > WAIT_MS])]);
+  if (picture === drawn) return waiting;
+  drawn = picture;
   const active = trips.filter((i) => i.state === "open").length;
   $("trips").replaceChildren(...(trips.length ? trips.map((i) => tripCard(i, data.watches[i.number]))
     : [el("p", { className: "panel empty" }, el("b", {}, "No trips yet"), "Enter a route above to see fares and start a daily alert.")]));
   $("quota").textContent = `${active} daily alert${active === 1 ? " uses" : "s use"} roughly ${active * SEARCHES_PER_ALERT} of the ${FREE_SEARCHES} searches a month on SerpApi’s free plan.`;
   $("quota").hidden = !active;
-  return trips.some((i) => i.state === "open" && !data.watches[i.number]);
+  return waiting;
 }
 
+const pollEvery = () => (token ? 5000 : 30000);   // GitHub allows far more requests once the page is connected
 function startPolling() {
-  pollUntil = Date.now() + WAIT_MS;
+  pollUntil = Date.now() + WAIT_MS + pollEvery();
   clearTimeout(pollTimer);
-  pollTimer = setTimeout(poll, POLL_MS);
+  pollTimer = setTimeout(poll, pollEvery());
 }
 async function poll() {
-  const known = document.querySelectorAll(".trip").length, waiting = await refresh();
-  if (!waiting && document.querySelectorAll(".trip").length > known) return showNotice("");
-  if (waiting) showNotice("");
-  if (Date.now() < pollUntil) pollTimer = setTimeout(poll, POLL_MS);
+  const waiting = await refresh();
+  if (waiting && Date.now() < pollUntil) pollTimer = setTimeout(poll, pollEvery());
+  else if (!waiting) $("live").textContent = "Prices are ready.";
 }
 
 setUpForm();
 if (repo) {
   $("repo-link").href = `https://github.com/${repo}`;
   $("repo-link").hidden = false;
+  setUpConnect();
 } else {
   showNotice("Preview with sample data. These are not real fares.");
 }
@@ -477,9 +605,7 @@ $("refresh").addEventListener("click", async () => {
   await refresh();
   $("refresh").disabled = false;
 });
-let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) hiddenAt = Date.now();
-  else if (repo && Date.now() - hiddenAt > 3000 && Date.now() - lastRefresh > POLL_MS) refresh();   // coming back from GitHub
+  if (!document.hidden && repo && Date.now() - lastRefresh > 60000) refresh();
 });
 if (await refresh()) startPolling();

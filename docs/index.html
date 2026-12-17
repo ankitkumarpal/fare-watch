@@ -75,8 +75,26 @@
       <label class="check"><input id="daily" type="checkbox" checked> Send me the lowest price every day until I stop it</label>
       <button type="submit" class="primary">Compare prices</button>
     </div>
-    <p class="hint">GitHub opens with your trip filled in. Press <b>Create</b> there, then come back: prices appear here in a minute or two.</p>
+    <p class="hint">Prices appear below in about a minute.</p>
   </form>
+
+  <section id="connect" class="panel" aria-labelledby="connect-title" hidden>
+    <h2 id="connect-title" tabindex="-1">Connect this page once</h2>
+    <p>To search for you and show prices here, this page needs a GitHub access token. It only lets the page start and stop trips in this app.</p>
+    <ol>
+      <li><a id="token-link" target="_blank" rel="noopener">Open the token form on GitHub</a>. The name and permission are already filled in.</li>
+      <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b id="repo-name"></b>.</li>
+      <li>Press <b>Generate token</b>, copy the token and paste it here.</li>
+    </ol>
+    <form id="token-form" class="token-row" novalidate>
+      <label class="field">GitHub access token
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <button type="submit" class="primary">Connect</button>
+    </form>
+    <p id="token-error" class="error" role="alert" hidden></p>
+    <p class="hint">The token is kept in this browser and sent only to GitHub. Connect once on each device you use.</p>
+  </section>
 
   <section aria-labelledby="trips-title">
     <div class="trips-head">
@@ -84,11 +102,15 @@
       <button type="button" id="refresh" class="quiet">Refresh</button>
     </div>
     <p id="quota" class="hint" hidden></p>
-    <div id="trips" aria-live="polite"></div>
+    <p id="live" class="visually-hidden" role="status"></p>
+    <div id="trips"></div>
   </section>
 </main>
 
-<footer class="wrap hint">Fares come from Google Flights and can change before you book. Always confirm the final price with the seller.</footer>
+<footer class="wrap hint">
+  <p>Fares come from Google Flights and can change before you book. Always confirm the final price with the seller.</p>
+  <button type="button" id="disconnect" class="quiet" hidden>Disconnect this browser from GitHub</button>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

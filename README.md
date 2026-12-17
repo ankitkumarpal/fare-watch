@@ -14,11 +14,12 @@ Emails need no setup. GitHub sends them to the address in your [notification set
 
 ## Use it
 
-- **Start:** open the page, fill in the trip and press **Compare prices**. GitHub opens with the trip filled in; press **Create**. Prices appear in a minute or two.
-- **Stop:** reply `stop` to any alert email, or close the trip's issue. Reopen it to start again.
+- **Connect once:** the first time you search on a device, the page asks for a GitHub access token. Follow the three steps it shows. Choose only this repository; the one permission it needs, Issues (read and write), is already filled in. The token stays in that browser.
+- **Search:** fill in the trip and press **Compare prices**. The fares appear on the page in about a minute.
+- **Stop:** press **Stop alerts** on the page, or reply `stop` to any alert email. **Restart alerts** turns them on again.
 - **Check now:** comment `check` on the trip's issue.
 
-Each trip is one GitHub issue. Open means daily alerts are on, closed means they are off. Alerts also stop by themselves once the departure date has passed.
+Behind the scenes, each trip is one GitHub issue. Open means daily alerts are on, closed means they are off. Alerts also stop by themselves once the departure date has passed.
 
 ## Good to know
 

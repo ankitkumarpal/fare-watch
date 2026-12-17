@@ -420,7 +420,7 @@ def run_check(data, issue, *, restart=False):
 
 def report_problem(watch, number, reason, day):
     already_told = (watch["problem"] or {}).get("date") == day and watch["problem"]["text"] == reason
-    watch["problem"] = {"date": day, "text": reason}
+    watch["problem"] = {"date": day, "at": now_iso(), "text": reason}
     if not already_told:
         say(number, f"**Today's price check did not work.** {reason}{STOP_HINT}")
         push_phone(watch, "Flight price check did not work", re.sub(r"\*", "", reason))
