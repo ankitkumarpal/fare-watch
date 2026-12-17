@@ -773,7 +773,179 @@
     "text": "Google Flights showed no priced flights for this date, even after three tries. It will be checked again at the next daily check."
    },
    "open": true
+  },
+  "7": {
+   "issue": 7,
+   "trip": {
+    "from": "BLR",
+    "to": "VNS",
+    "depart": "2026-12-17",
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [
+    {
+     "date": "2026-12-17",
+     "price": 19568,
+     "airline": "Air India"
+    }
+   ],
+   "latest": {
+    "checked": "2026-12-17T16:04:51Z",
+    "price": 19568,
+    "flights": [
+     {
+      "price": 19568,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2488",
+       "AI 2568",
+       "AI 2568"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "VNS",
+      "arrives": "2026-12-18 16:00",
+      "minutes": 1080,
+      "stops": 2,
+      "via": [
+       "DEL",
+       "HJR"
+      ]
+     },
+     {
+      "price": 19568,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2488",
+       "AI 2421"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "VNS",
+      "arrives": "2026-12-18 17:25",
+      "minutes": 1165,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 19680,
+      "airlines": [
+       "Air India",
+       "Air India Express"
+      ],
+      "numbers": [
+       "AI 2642",
+       "IX 2209"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 21:45",
+      "to": "VNS",
+      "arrives": "2026-12-18 15:55",
+      "minutes": 1090,
+      "stops": 1,
+      "via": [
+       "BOM"
+      ]
+     },
+     {
+      "price": 21281,
+      "airlines": [
+       "Air India",
+       "Air India Express"
+      ],
+      "numbers": [
+       "AI 2642",
+       "IX 1023"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 21:45",
+      "to": "VNS",
+      "arrives": "2026-12-18 14:00",
+      "minutes": 975,
+      "stops": 1,
+      "via": [
+       "BOM"
+      ]
+     },
+     {
+      "price": 22757,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2488",
+       "AI 2607"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "VNS",
+      "arrives": "2026-12-18 08:25",
+      "minutes": 625,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 25944,
+      "airlines": [
+       "Air India",
+       "Air India Express"
+      ],
+      "numbers": [
+       "AI 2488",
+       "IX 2225"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "VNS",
+      "arrives": "2026-12-18 18:55",
+      "minutes": 1255,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 34524,
+      "airlines": [
+       "Air India",
+       "Air India Express"
+      ],
+      "numbers": [
+       "AI 2488",
+       "IX 1286"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "VNS",
+      "arrives": "2026-12-18 13:35",
+      "minutes": 935,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     }
+    ],
+    "level": null,
+    "usual": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTE3agcIARIDQkxScgcIARIDVk5TQAFIAXABmAEC&tfu=EgIIAg"
+   },
+   "sellers": null,
+   "problem": null,
+   "open": true
   }
  },
- "updated": "2026-12-17T16:03:18Z"
+ "updated": "2026-12-17T16:05:09Z"
 }
