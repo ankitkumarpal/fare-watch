@@ -164,6 +164,7 @@ class TrackerTest(unittest.TestCase):
         flights.daily()
         self.assertEqual(len(self.world.comments), count)
         self.assertEqual([h["price"] for h in self.saved()["history"]], [420, 450, 400])
+        self.assertFalse(self.saved()["open"])
 
     def test_return_trip_follows_the_cheapest_return(self):
         self.send(self.issue(Return="2030-02-20"))
@@ -182,6 +183,20 @@ class TrackerTest(unittest.TestCase):
         self.day += timedelta(days=1)
         flights.daily()
         self.assertEqual(self.world.closed, [1], "stays open after a daily check")
+
+    def test_the_page_can_tell_open_trips_without_github(self):
+        first, second = self.issue(1), self.issue(2)
+        self.send(first)
+        self.assertTrue(self.saved(1)["open"])
+        first["state"] = "closed"
+        self.send(first, "closed")
+        self.assertFalse(self.saved(1)["open"])
+        second["state"] = "closed"  # closed, but the run for it was dropped
+        flights.daily()
+        self.assertFalse(self.saved(2)["open"])
+        first["state"] = "open"
+        self.send(first, "reopened")
+        self.assertTrue(self.saved(1)["open"])
 
     def test_strangers_are_ignored(self):
         self.send(self.issue(user="someone"), sender="someone")
@@ -216,8 +231,14 @@ class TrackerTest(unittest.TestCase):
             with self.subTest(field), self.assertRaisesRegex(flights.CheckFailed, words):
                 flights.parse_request(self.issue(**{field: value})["body"])
 
+    def test_airport_codes_stay_in_capitals(self):
+        self.world.search = lambda q: {"best_flights": [itinerary(9, stops=1)]}
+        self.send(self.issue())
+        self.assertIn("1 stop (DXB), 6h 40m", self.world.comments[0]["body"])
+        self.assertIn("1 stop (DXB).", self.world.pushes[0]["message"])
+
     def test_past_trip_is_switched_off(self):
-        self.day = date(2030, 2, 12)
+        self.day = date(2030, 2, 11)
         self.send(self.issue())
         self.assertEqual(self.world.closed, [1])
         self.assertEqual(self.world.searches, [])

@@ -13,7 +13,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 MARKER = "<!-- fare-watch -->"
@@ -243,7 +243,8 @@ def check_price(watch):
         try:
             watch["sellers"] = compare_sellers(trip, cheapest) or watch.get("sellers")
         except (CheckFailed, KeyError, TypeError) as err:
-            print(f"Seller comparison skipped: {type(err).__name__}")
+            reason = err if isinstance(err, CheckFailed) else type(err).__name__
+            print(f"Seller comparison skipped: {reason}")
     watch["problem"] = None
     return before[-1] if before else None
 
@@ -269,6 +270,10 @@ def nice_stops(flight):
         return "Nonstop"
     via = f" ({', '.join(filter(None, flight['via']))})" if any(flight["via"]) else ""
     return f"{flight['stops']} stop{'s' if flight['stops'] > 1 else ''}{via}"
+
+
+def in_sentence(text):
+    return text[:1].lower() + text[1:]  # keeps airport codes such as BOM in capitals
 
 
 def nice_length(minutes):
@@ -297,7 +302,7 @@ def price_message(watch, previous):
     currency, best = trip["currency"], latest["flights"][0]
     low = min(watch["history"], key=lambda h: h["price"])
     lines = [f"**Lowest price today: {money(latest['price'], currency)}** · {', '.join(best['airlines'])}, "
-             f"{nice_stops(best).lower()}, {nice_length(best['minutes'])}", "", change_line(watch, previous)]
+             f"{in_sentence(nice_stops(best))}, {nice_length(best['minutes'])}", "", change_line(watch, previous)]
     sellers = watch.get("sellers")
     sellers = sellers if sellers and sellers["date"] == today().isoformat() else None
     if sellers and sellers["offers"][0]["price"] < latest["price"]:
@@ -366,8 +371,16 @@ def say(number, text):
     github(f"/issues/{number}/comments", "POST", {"body": text})
 
 
-def close(number):
+def close(data, number):
     github(f"/issues/{number}", "PATCH", {"state": "closed", "state_reason": "completed"})
+    mark_closed(data, number)
+
+
+def mark_closed(data, number):
+    """The page reads this when GitHub will not tell it which trips are open."""
+    if str(number) in data["watches"]:
+        data["watches"][str(number)]["open"] = False
+        save(data)
 
 
 def run_check(data, issue, *, restart=False):
@@ -375,6 +388,7 @@ def run_check(data, issue, *, restart=False):
     number, day = issue["number"], today().isoformat()
     watch = data["watches"].setdefault(str(number), {"issue": number, "trip": None, "history": [],
                                                      "latest": None, "sellers": None, "problem": None})
+    watch["open"] = True
     try:
         trip = parse_request(issue.get("body"))
         # Reopening a one-off search turns it into a daily alert.
@@ -382,10 +396,9 @@ def run_check(data, issue, *, restart=False):
         if watch["trip"] and any(watch["trip"][k] != trip[k] for k in trip if k != "daily"):
             watch.update(history=[], latest=None, sellers=None)  # the trip was edited
         watch["trip"] = trip
-        # One day of slack: it can still be "today" somewhere west of UTC.
-        if date.fromisoformat(trip["depart"]) < today() - timedelta(days=1):
+        if date.fromisoformat(trip["depart"]) < today():
             say(number, "The departure date has passed, so alerts for this trip are off.")
-            close(number)
+            close(data, number)
             return
         previous = check_price(watch)
     except CheckFailed as err:
@@ -400,9 +413,9 @@ def run_check(data, issue, *, restart=False):
     say(number, message + (STOP_HINT if trip["daily"] else "\n\nReopen this issue to get this price every day."))
     best = watch["latest"]["flights"][0]
     push_phone(watch, f"{trip['from']} to {trip['to']}: {money(best['price'], trip['currency'])}",
-               f"{', '.join(best['airlines'])}, {nice_stops(best).lower()}. {change_line(watch, previous)}")
+               f"{', '.join(best['airlines'])}, {in_sentence(nice_stops(best))}. {change_line(watch, previous)}")
     if not trip["daily"]:
-        close(number)
+        close(data, number)
 
 
 def report_problem(watch, number, reason, day):
@@ -442,8 +455,12 @@ def run_all(data, issues, **options):
 
 
 def daily():
-    data = load()
-    return run_all(data, [i for i in open_requests() if not checked_today(data, i)])
+    data, issues = load(), open_requests()
+    still_open = {str(issue["number"]) for issue in issues}
+    for number, watch in data["watches"].items():
+        if watch.get("open", True) and number not in still_open:
+            mark_closed(data, number)
+    return run_all(data, [i for i in issues if not checked_today(data, i)])
 
 
 def event():
@@ -458,9 +475,11 @@ def event():
         if words == "stop":
             if issue["state"] == "open":
                 say(issue["number"], "Alerts for this trip are off. Reopen this issue to start them again.")
-                close(issue["number"])
+                close(data, issue["number"])
         elif words == "check" and issue["state"] == "open":
             failed = run_all(data, [issue])
+    elif payload["action"] == "closed":
+        mark_closed(data, issue["number"])
     else:
         failed = run_all(data, [issue], restart=payload["action"] == "reopened")
     # GitHub can drop a queued run when several start together, so pick up any missed trip.

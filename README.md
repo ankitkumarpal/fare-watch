@@ -35,7 +35,7 @@ Each trip is one GitHub issue. Open means daily alerts are on, closed means they
 |---|---|
 | `docs/` | The web page |
 | `tracker/flights.py` | Checks prices, compares sellers, sends alerts |
-| `.github/workflows/request.yml` | Runs when a trip is created, reopened or replied to |
+| `.github/workflows/request.yml` | Runs when a trip is created, reopened, closed or replied to |
 | `.github/workflows/daily.yml` | Runs every day |
 | `data/watches.json` | Saved trips and price history |
 | `tests/` | `python3 -m unittest discover -s tests` |

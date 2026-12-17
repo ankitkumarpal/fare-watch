@@ -11,7 +11,8 @@ const WAIT_MS = 6 * 60 * 1000;      // a first check normally finishes well with
 
 const $ = (id) => document.getElementById(id);
 const repo = findRepo();
-let pollTimer = null, pollUntil = 0, opened = new Set(), views = {};
+const POLL_MS = 30 * 1000;
+let pollTimer = null, pollUntil = 0, lastRefresh = 0, opened = new Set(), views = {};
 
 /* ---------- Where this page lives ---------- */
 
@@ -25,21 +26,29 @@ function findRepo() {
 async function api(path, accept = "application/vnd.github+json") {
   const res = await fetch(`https://api.github.com/repos/${repo}${path}`, { headers: { Accept: accept }, cache: "no-cache" });
   if (res.ok) return res.json();
-  if (res.status === 403 || res.status === 429) {
-    const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
-    const when = reset ? ` after ${new Date(reset).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : " in an hour";
-    throw new Error(`GitHub limits how often this page can refresh. Try again${when}. Your alerts keep running.`);
-  }
   throw new Error(`Your trips could not be loaded from GitHub (error ${res.status}).`);
 }
 
 async function loadTrips() {
   if (!repo) return (await fetch("sample.json")).json();
   const owner = encodeURIComponent(repo.split("/")[0]);
-  const [issues, saved] = await Promise.all([
+  const [issues, saved] = await Promise.allSettled([
     api(`/issues?state=all&per_page=100&creator=${owner}`),
     api("/contents/data/watches.json?ref=main", "application/vnd.github.raw+json")]);
-  return { issues: issues.filter((i) => !i.pull_request && (i.body || "").includes(MARKER)), watches: saved.watches };
+  const watches = saved.status === "fulfilled" ? saved.value.watches : await loadSavedCopy(saved.reason);
+  if (issues.status === "fulfilled") {
+    return { issues: issues.value.filter((i) => !i.pull_request && (i.body || "").includes(MARKER)), watches };
+  }
+  // GitHub allows about 60 of these requests an hour per network, so fall back to what the last check saved.
+  return { limited: true, watches, issues: Object.values(watches).map((w) => ({ number: w.issue, state: w.open === false ? "closed" : "open",
+    html_url: `https://github.com/${repo}/issues/${w.issue}`, title: `Trip ${w.issue}`, created_at: w.latest?.checked })) };
+}
+
+/* A copy without the hourly limit. It can be up to five minutes old. */
+async function loadSavedCopy(reason) {
+  const res = await fetch(`https://raw.githubusercontent.com/${repo}/main/data/watches.json`, { cache: "no-cache" });
+  if (!res.ok) throw reason;
+  return (await res.json()).watches;
 }
 
 /* ---------- Small helpers ---------- */
@@ -430,6 +439,8 @@ async function refresh() {
     showNotice(err instanceof TypeError ? "Your trips could not be loaded. Check your connection and refresh." : err.message);
     return false;
   }
+  lastRefresh = Date.now();
+  if (data.limited) showNotice("Showing the last saved prices. New or stopped trips can take a few minutes to update here.");
   const rank = (i) => (i.state === "open" ? (data.watches[i.number]?.latest ? 1 : 0) : 2);
   const trips = data.issues.filter((i) => i.state === "open" || data.watches[i.number]?.latest)
     .sort((a, b) => rank(a) - rank(b) || b.number - a.number);
@@ -444,13 +455,13 @@ async function refresh() {
 function startPolling() {
   pollUntil = Date.now() + WAIT_MS;
   clearTimeout(pollTimer);
-  pollTimer = setTimeout(poll, 20000);
+  pollTimer = setTimeout(poll, POLL_MS);
 }
 async function poll() {
   const known = document.querySelectorAll(".trip").length, waiting = await refresh();
   if (!waiting && document.querySelectorAll(".trip").length > known) return showNotice("");
   if (waiting) showNotice("");
-  if (Date.now() < pollUntil) pollTimer = setTimeout(poll, 20000);
+  if (Date.now() < pollUntil) pollTimer = setTimeout(poll, POLL_MS);
 }
 
 setUpForm();
@@ -469,6 +480,6 @@ $("refresh").addEventListener("click", async () => {
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) hiddenAt = Date.now();
-  else if (repo && Date.now() - hiddenAt > 3000) refresh();   // coming back from GitHub
+  else if (repo && Date.now() - hiddenAt > 3000 && Date.now() - lastRefresh > POLL_MS) refresh();   // coming back from GitHub
 });
 if (await refresh()) startPolling();
