@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,10 +32,15 @@ MARKETS = {"INR": "in", "USD": "us", "GBP": "uk", "ILS": "il", "AED": "ae", "SGD
 
 KEEP_FLIGHTS = 15
 KEEP_SELLERS = 10
+RETRY_SECONDS = 10
 
 
 class CheckFailed(Exception):
     """A check that could not finish, with a message that is safe to publish."""
+
+
+class NothingFound(CheckFailed):
+    """The search worked but came back empty, which is often a passing hiccup."""
 
 
 def today():
@@ -82,6 +88,8 @@ def serpapi(params):
         raise CheckFailed("The price service could not be reached.") from None
     if not isinstance(result, dict):
         raise CheckFailed("The price service sent an unexpected answer.")
+    if "any results" in str(result.get("error")):
+        raise NothingFound("Google Flights showed no flights for this search.")
     if result.get("error"):
         raise CheckFailed(clean(str(result["error"]).replace(key, "[key]"), 200))
     return result
@@ -214,13 +222,28 @@ def google_link(trip, result):
     return "https://www.google.com/travel/flights?" + urllib.parse.urlencode({"q": words})
 
 
+def search_flights(trip):
+    """Search, and try twice more if the answer is empty: once afresh, then with the simpler search."""
+    params = {**trip_params(trip), "sort_by": 2}
+    for number, extra in enumerate(({"deep_search": "true"}, {"deep_search": "true", "no_cache": "true"}, {"no_cache": "true"})):
+        if number:
+            print(f"Empty answer, trying again ({number} of 2)")
+            time.sleep(RETRY_SECONDS)
+        try:
+            result = serpapi({**params, **extra})
+        except NothingFound:
+            continue
+        flights = read_flights(result)
+        if flights:
+            return result, flights
+    raise NothingFound("Google Flights showed no priced flights for this date, even after three tries. "
+                       "It will be checked again at the next daily check.")
+
+
 def check_price(watch):
-    """Search once, record today's lowest fare and compare sellers when it is a new low."""
+    """Search, record today's lowest fare and compare sellers when it is a new low."""
     trip = watch["trip"]
-    result = serpapi({**trip_params(trip), "sort_by": 2, "deep_search": "true"})
-    flights = read_flights(result)
-    if not flights:
-        raise CheckFailed("No priced flights were found for these dates and filters.")
+    result, flights = search_flights(trip)
     cheapest, day = flights[0], today().isoformat()
     before = [h for h in watch["history"] if h["date"] != day]
     same_day = [h for h in watch["history"] if h["date"] == day]
@@ -292,9 +315,7 @@ def change_line(watch, previous):
 
 
 def page_url():
-    owner, name = os.environ["GITHUB_REPOSITORY"].split("/")
-    root = f"https://{owner.lower()}.github.io/"
-    return root if name.lower() == f"{owner.lower()}.github.io" else f"{root}{name}/"
+    return os.environ.get("PAGE_URL") or "https://fare-watch-one.vercel.app/"
 
 
 def price_message(watch, previous):

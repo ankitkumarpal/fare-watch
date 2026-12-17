@@ -31,11 +31,15 @@ class World:
     def __init__(self):
         self.prices, self.searches, self.comments, self.closed, self.pushes = [500, 420, 610], [], [], [], []
         self.issues, self.error, self.sellers, self.status = [], None, True, 200
+        self.empty = 0  # how many searches still come back with nothing
 
     def search(self, q):
         self.searches.append(q)
         if self.error:
             return {"error": self.error}
+        if self.empty:
+            self.empty -= 1
+            return {"error": "Google Flights hasn't returned any results for this query."} if self.empty % 2 else {"best_flights": []}
         if "booking_token" in q:
             return {"booking_options": [
                 {"together": {"book_with": "Trip Shop", "price": 415}},
@@ -97,6 +101,7 @@ class TrackerTest(unittest.TestCase):
         flights.SERPAPI, flights.GITHUB, flights.NTFY = f"{base}/search", base, f"{base}/ntfy"
         flights.DATA_FILE = Path(self.dir.name) / "watches.json"
         flights.today = lambda: self.day
+        flights.RETRY_SECONDS = 0
         self.day = date(2030, 1, 1)
         os.environ.update(GITHUB_REPOSITORY="Owner/fares", GITHUB_REPOSITORY_OWNER="Owner", GITHUB_TOKEN="t",
                           SERPAPI_KEY=KEY, NTFY_TOPIC="topic", FLIGHT_USERS="",
@@ -218,6 +223,23 @@ class TrackerTest(unittest.TestCase):
         flights.daily()
         self.assertIsNone(self.saved()["problem"])
         self.assertIn("USD 420", self.world.comments[-1]["body"])
+
+    def test_an_empty_answer_is_tried_again(self):
+        self.world.empty = 2
+        self.send(self.issue())
+        self.assertIn("USD 420", self.world.comments[0]["body"])
+        self.assertEqual(len(self.world.comments), 1, "no false alarm")
+        searches = [q for q in self.world.searches if "booking_token" not in q]
+        self.assertEqual([("deep_search" in q, "no_cache" in q) for q in searches], [(True, False), (True, True), (False, True)])
+
+    def test_empty_after_three_tries_is_reported_and_checked_later(self):
+        self.world.empty = 3
+        self.send(self.issue())
+        self.assertEqual(len(self.world.searches), 3)
+        self.assertIn("even after three tries", self.world.comments[0]["body"])
+        flights.daily()
+        self.assertIn("USD 420", self.world.comments[-1]["body"])
+        self.assertIsNone(self.saved()["problem"])
 
     def test_missing_key_explains_what_to_do(self):
         os.environ["SERPAPI_KEY"] = ""

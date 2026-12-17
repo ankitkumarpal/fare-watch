@@ -27,7 +27,7 @@ Behind the scenes, each trip is one GitHub issue. Open means daily alerts are on
 - **This repository is public, so anyone can see the routes, dates and prices you track.** Your email address, price key and phone topic are not shown.
 - **The page has no login, so anyone with its address can start searches and stop alerts.** To protect the monthly search allowance, it runs at most 7 daily alerts at once and starts at most 10 searches a day. Change the limits at the top of `api/trips.py`.
 - The daily check is set for 02:37 UTC (08:07 in India), with a second run at 06:37 UTC for anything the first one missed. GitHub can start scheduled jobs late. Change the times in `.github/workflows/daily.yml`.
-- A daily alert uses about 35 searches a month: one a day, plus one or two to compare sellers on the first check and whenever the price reaches a new low.
+- A daily alert uses about 35 searches a month: one a day, plus one or two to compare sellers on the first check and whenever the price reaches a new low. An empty answer is tried up to two more times.
 - GitHub switches schedules off after 60 days without activity in the repository. Daily alerts count as activity, and starting a new trip switches the schedule back on.
 - Fares come from Google Flights through SerpApi and can change before you book.
 
