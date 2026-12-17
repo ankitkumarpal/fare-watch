@@ -17,6 +17,7 @@ Emails need no setup. GitHub sends them to the address in your [notification set
 ## Use it
 
 - **Search:** fill in the trip and press **Compare prices**. The fares appear on the page in about a minute.
+- **Find the cheapest day:** choose **Date range** and give a start and end date, up to 60 days. The page shows the lowest price for each day, and the flights on the cheapest one. Date ranges are for one-way trips.
 - **Stop:** press **Stop alerts** on the page, or reply `stop` to any alert email. **Restart alerts** turns them on again.
 - **Check now:** comment `check` on the trip's issue.
 
@@ -25,9 +26,9 @@ Behind the scenes, each trip is one GitHub issue. Open means daily alerts are on
 ## Good to know
 
 - **This repository is public, so anyone can see the routes, dates and prices you track.** Your email address, price key and phone topic are not shown.
-- **The page has no login, so anyone with its address can start searches and stop alerts.** To protect the monthly search allowance, it runs at most 7 daily alerts at once and starts at most 10 searches a day. Change the limits at the top of `api/trips.py`.
+- **The page has no login, so anyone with its address can start searches and stop alerts.** To protect the monthly search allowance, it runs at most 5 daily alerts at once (a date range counts as two) and starts at most 10 searches a day. Change the limits at the top of `api/trips.py`.
 - The daily check is set for 02:37 UTC (08:07 in India), with a second run at 06:37 UTC for anything the first one missed. GitHub can start scheduled jobs late. Change the times in `.github/workflows/daily.yml`.
-- A daily alert uses about 35 searches a month: one a day, plus one or two to compare sellers on the first check and whenever the price reaches a new low. An empty answer is tried up to two more times.
+- A daily alert uses about 45 searches a month: one a day, plus repeats when Google sends an empty answer (up to two a day), and one or two to compare sellers on the first check and at each new low. A date range uses about twice as many: one search for all the days, and one for the flights on the cheapest day.
 - GitHub switches schedules off after 60 days without activity in the repository. Daily alerts count as activity, and starting a new trip switches the schedule back on.
 - Fares come from Google Flights through SerpApi and can change before you book.
 

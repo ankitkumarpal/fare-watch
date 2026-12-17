@@ -33,6 +33,8 @@ MARKETS = {"INR": "in", "USD": "us", "GBP": "uk", "ILS": "il", "AED": "ae", "SGD
 KEEP_FLIGHTS = 15
 KEEP_SELLERS = 10
 RETRY_SECONDS = 10
+MAX_RANGE_DAYS = 60
+MAX_CONFIRM = 3
 
 
 class CheckFailed(Exception):
@@ -132,13 +134,23 @@ def parse_request(body):
         back = day("return")
         if back < depart:
             raise CheckFailed("The return date is before the departure date.")
+    until = None
+    if fields.get("depart until", "").lower() not in ("", "-", "none"):
+        until = day("depart until")
+        if back:
+            raise CheckFailed("A date range works for one-way trips only.")
+        if until < depart:
+            raise CheckFailed("The end date is before the start date.")
+        if (until - depart).days >= MAX_RANGE_DAYS:
+            raise CheckFailed(f"A date range can cover up to {MAX_RANGE_DAYS} days.")
+        until = until if until > depart else None
     adults = fields.get("adults", "1")
     if not re.fullmatch(r"[1-9]", adults):
         raise CheckFailed("“Adults” must be a number from 1 to 9.")
     currency = fields.get("currency", "USD").upper()
     if not re.fullmatch(r"[A-Z]{3}", currency):
         raise CheckFailed("“Currency” needs a three-letter code, such as INR.")
-    return {"from": origin, "to": target, "depart": depart.isoformat(),
+    return {"from": origin, "to": target, "depart": depart.isoformat(), "until": until.isoformat() if until else None,
             "return": back.isoformat() if back else None, "adults": int(adults),
             "cabin": choice("cabin", CABINS, "economy"), "stops": choice("stops", STOPS, "any"),
             "currency": currency, "daily": choice("daily alerts", ("yes", "no"), "yes") == "yes"}
@@ -222,34 +234,93 @@ def google_link(trip, result):
     return "https://www.google.com/travel/flights?" + urllib.parse.urlencode({"q": words})
 
 
-def search_flights(trip):
-    """Search, and try twice more if the answer is empty: once afresh, then with the simpler search."""
-    params = {**trip_params(trip), "sort_by": 2}
-    for number, extra in enumerate(({"deep_search": "true"}, {"deep_search": "true", "no_cache": "true"}, {"no_cache": "true"})):
+def ask_again_if_empty(searches, read):
+    """Run the searches in order until one gives something to read; empty answers are often a passing hiccup."""
+    for number, params in enumerate(searches):
         if number:
-            print(f"Empty answer, trying again ({number} of 2)")
+            print(f"Empty answer, trying again ({number} of {len(searches) - 1})")
             time.sleep(RETRY_SECONDS)
         try:
-            result = serpapi({**params, **extra})
+            result = serpapi(params)
         except NothingFound:
             continue
-        flights = read_flights(result)
-        if flights:
-            return result, flights
+        found = read(result)
+        if found:
+            return result, found
     raise NothingFound("Google Flights showed no priced flights for this date, even after three tries. "
                        "It will be checked again at the next daily check.")
 
 
+def search_flights(trip):
+    """Every flight on one date: first a deep search, then the same afresh, then the simpler search."""
+    params = {**trip_params(trip), "sort_by": 2}
+    return ask_again_if_empty([{**params, "deep_search": "true"}, {**params, "deep_search": "true", "no_cache": "true"},
+                               {**params, "no_cache": "true"}], read_flights)
+
+
+def search_calendar(trip):
+    """The lowest price for each date in the range. One search, however long the range is."""
+    start, end = max(trip["depart"], today().isoformat()), trip["until"]
+    params = {key: value for key, value in trip_params(trip).items() if key != "outbound_date"}
+    params.update(engine="google_flights_calendar", date_range_start=start, date_range_end=end)
+
+    def read(result):
+        days = {p.get("outbound_date"): p.get("price") for p in result.get("prices") or []}
+        return [{"date": day, "price": days[day]} for day in sorted(filter(None, days))
+                if start <= day <= end and is_price(days[day])]
+
+    try:
+        return ask_again_if_empty([params, {**params, "no_cache": "true"}, {**params, "no_cache": "true"}], read)[1]
+    except NothingFound:
+        raise NothingFound("Google Flights showed no prices for these dates, even after three tries. "
+                           "They will be checked again at the next daily check.") from None
+
+
+def search_range(trip):
+    """The cheapest day in the range and its flights.
+
+    The calendar can be slightly out of date, so the cheapest day is confirmed with a real search. If that
+    turns out dearer than another day, the other day is searched as well, up to MAX_CONFIRM days.
+    """
+    days, confirmed, best = search_calendar(trip), {}, None
+    for _ in range(MAX_CONFIRM):
+        left = [d for d in days if d["date"] not in confirmed]
+        if not left:
+            break
+        candidate = min(left, key=lambda d: d["price"])
+        if best and best[2][0]["price"] <= candidate["price"]:
+            break
+        one_day = {**trip, "depart": candidate["date"]}
+        try:
+            result, flights = search_flights(one_day)
+        except NothingFound:
+            confirmed[candidate["date"]] = None
+            continue
+        confirmed[candidate["date"]] = flights[0]["price"]
+        if not best or flights[0]["price"] < best[2][0]["price"]:
+            best = one_day, result, flights
+    if not best:
+        raise NothingFound("Google Flights listed prices for these dates but no flights to go with them. "
+                           "They will be checked again at the next daily check.")
+    days = [{**d, "price": confirmed.get(d["date"], d["price"])} for d in days]
+    return (*best, [d for d in days if d["price"]])
+
+
 def check_price(watch):
     """Search, record today's lowest fare and compare sellers when it is a new low."""
-    trip = watch["trip"]
-    result, flights = search_flights(trip)
+    trip, days = watch["trip"], None
+    if trip["until"]:
+        trip, result, flights, days = search_range(trip)   # from here on, the trip is the cheapest day
+    else:
+        result, flights = search_flights(trip)
     cheapest, day = flights[0], today().isoformat()
     before = [h for h in watch["history"] if h["date"] != day]
     same_day = [h for h in watch["history"] if h["date"] == day]
     earlier_low = min((h["price"] for h in watch["history"]), default=None)
 
     entry = {"date": day, "price": cheapest["price"], "airline": ", ".join(cheapest["airlines"])}
+    if days:
+        entry["fly"] = trip["depart"]
     if same_day and same_day[0]["price"] < entry["price"]:
         entry = same_day[0]
     watch["history"] = before + [entry]
@@ -262,6 +333,8 @@ def check_price(watch):
         "level": insights.get("price_level") if insights.get("price_level") in ("low", "typical", "high") else None,
         "usual": usual if len(usual) == 2 and all(map(is_price, usual)) else None,
         "link": google_link(trip, result)}
+    if days:
+        watch["latest"].update(fly=trip["depart"], days=days)
     if earlier_low is None or cheapest["price"] < earlier_low or not watch.get("sellers"):
         try:
             watch["sellers"] = compare_sellers(trip, cheapest) or watch.get("sellers")
@@ -286,6 +359,10 @@ def money(amount, currency):
 def nice_day(text, year=True):
     day = date.fromisoformat(text)
     return f"{day.day} {day:%b %Y}" if year else f"{day.day} {day:%b}"
+
+
+def week_day(text):
+    return f"{date.fromisoformat(text):%a} {nice_day(text, year=False)}"
 
 
 def nice_stops(flight):
@@ -322,7 +399,8 @@ def price_message(watch, previous):
     trip, latest = watch["trip"], watch["latest"]
     currency, best = trip["currency"], latest["flights"][0]
     low = min(watch["history"], key=lambda h: h["price"])
-    lines = [f"**Lowest price today: {money(latest['price'], currency)}** · {', '.join(best['airlines'])}, "
+    fly = f"fly on {week_day(latest['fly'])} · " if latest.get("fly") else ""
+    lines = [f"**Lowest price today: {money(latest['price'], currency)}** · {fly}{', '.join(best['airlines'])}, "
              f"{in_sentence(nice_stops(best))}, {nice_length(best['minutes'])}", "", change_line(watch, previous)]
     sellers = watch.get("sellers")
     sellers = sellers if sellers and sellers["date"] == today().isoformat() else None
@@ -334,6 +412,12 @@ def price_message(watch, previous):
         usual = latest["usual"]
         spread = f" (usually {money(usual[0], currency)} to {money(usual[1], currency)})" if usual else ""
         lines.append(f"Google rates this price as {latest['level']}{spread}.")
+    if latest.get("days"):
+        lines += ["", f"Cheapest days from {nice_day(trip['depart'])} to {nice_day(trip['until'])}:", "",
+                  "| Day | Lowest price |", "|---|---|"]
+        lines += [f"| {week_day(d['date'])} | {money(d['price'], currency)} |"
+                  for d in sorted(latest["days"], key=lambda d: (d["price"], d["date"] != latest["fly"], d["date"]))[:7]]
+        lines += ["", f"Flights on {week_day(latest['fly'])}:"]
     lines += ["", "| Price | Airline | Departs | Arrives | Duration | Stops |", "|---|---|---|---|---|---|"]
     for f in latest["flights"][:6]:
         lines.append(f"| {money(f['price'], currency)} | {', '.join(f['airlines'])} {', '.join(f['numbers'])} "
@@ -414,10 +498,10 @@ def run_check(data, issue, *, restart=False):
         trip = parse_request(issue.get("body"))
         # Reopening a one-off search turns it into a daily alert.
         trip["daily"] = trip["daily"] or restart or bool((watch["trip"] or {}).get("daily"))
-        if watch["trip"] and any(watch["trip"][k] != trip[k] for k in trip if k != "daily"):
+        if watch["trip"] and any(watch["trip"].get(k) != trip[k] for k in trip if k != "daily"):
             watch.update(history=[], latest=None, sellers=None)  # the trip was edited
         watch["trip"] = trip
-        if date.fromisoformat(trip["depart"]) < today():
+        if date.fromisoformat(trip["until"] or trip["depart"]) < today():
             say(number, "The departure date has passed, so alerts for this trip are off.")
             close(data, number)
             return
@@ -434,7 +518,7 @@ def run_check(data, issue, *, restart=False):
     say(number, message + (STOP_HINT if trip["daily"] else "\n\nReopen this issue to get this price every day."))
     best = watch["latest"]["flights"][0]
     push_phone(watch, f"{trip['from']} to {trip['to']}: {money(best['price'], trip['currency'])}",
-               f"{', '.join(best['airlines'])}, {in_sentence(nice_stops(best))}. {change_line(watch, previous)}")
+               f"{'Fly on ' + week_day(watch['latest']['fly']) + '. ' if trip['until'] else ''}{', '.join(best['airlines'])}, {in_sentence(nice_stops(best))}. {change_line(watch, previous)}")
     if not trip["daily"]:
         close(data, number)
 

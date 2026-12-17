@@ -81,6 +81,13 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.ask("PATCH", {"number": 1, "open": False})[1]["state"], "closed")
         self.assertEqual(self.ask("PATCH", {"number": 1, "open": True})[1]["state"], "open")
 
+    def test_date_range(self):
+        self.assertEqual(self.ask("POST", {**self.trip, "until": "2030-02-20"})[0], 200)
+        issue = self.world.issues[0]
+        self.assertIn("cheapest day 10 Feb 2030 to 20 Feb 2030", issue["title"])
+        self.assertEqual(flights.parse_request(issue["body"])["until"], "2030-02-20")
+        self.assertIn("one-way", self.ask("POST", {**self.trip, "until": "2030-02-20", "return": "2030-02-25"})[1]["error"])
+
     def test_bad_requests_are_refused(self):
         for change, words in [({"from": "Delhi"}, "three-letter"), ({"to": "BLR"}, "same"), ({"depart": "2029-12-31"}, "passed"),
                               ({"return": "2030-02-01"}, "before"), ({"adults": 12}, "1 to 9"), ({"currency": "rupees"}, "three-letter")]:
@@ -102,6 +109,14 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.ask("PATCH", {"number": 1, "open": False})[0], 404)
 
     def test_limits(self):
+        ranged = {**self.trip, "until": "2030-02-20"}
+        for _ in range(2):
+            self.assertEqual(self.ask("POST", ranged)[0], 200)
+        self.assertEqual(self.ask("POST", ranged)[0], 429, "a date range counts as two alerts")
+        self.assertEqual(self.ask("POST", self.trip)[0], 200, "one place is left")
+        self.assertEqual(self.ask("PATCH", {"number": 1, "open": False})[0], 200)
+        self.assertEqual(self.ask("PATCH", {"number": 1, "open": True})[0], 200)
+        self.world.issues.clear()
         for _ in range(trips.MAX_OPEN):
             self.assertEqual(self.ask("POST", self.trip)[0], 200)
         status, answer = self.ask("POST", self.trip)
@@ -111,6 +126,8 @@ class ApiTest(unittest.TestCase):
             issue["state"] = "closed"
         for _ in range(trips.MAX_NEW_PER_DAY - trips.MAX_OPEN):
             self.assertEqual(self.ask("POST", self.trip)[0], 200)
+        for issue in self.world.issues:
+            issue["state"] = "closed"
         self.assertIn("tomorrow", self.ask("POST", self.trip)[1]["error"])
 
     def test_setup_problems_say_what_to_fix(self):

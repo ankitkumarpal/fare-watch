@@ -23,6 +23,11 @@
   <form id="trip-form" class="panel" novalidate>
     <h2>Where are you flying?</h2>
     <p id="form-error" class="error" role="alert" hidden></p>
+    <fieldset class="modes">
+      <legend class="visually-hidden">When do you want to fly?</legend>
+      <label><input type="radio" name="dates" id="exact-dates" checked> Exact date</label>
+      <label><input type="radio" name="dates" id="date-range"> Date range (find the cheapest day)</label>
+    </fieldset>
     <div class="grid route">
       <div class="field">
         <label for="from">From</label>
@@ -39,11 +44,14 @@
           <div id="to-list" class="options-list" role="listbox" aria-label="To: suggested cities" hidden></div>
         </div>
       </div>
-      <label class="field departs">Departs
+      <label class="field departs"><span id="depart-label">Departs</span>
         <input id="depart" type="date" required>
       </label>
-      <label class="field returns">Returns <span class="hint">leave empty for one way</span>
+      <label class="field returns" id="return-field">Returns <span class="hint">leave empty for one way</span>
         <input id="return" type="date">
+      </label>
+      <label class="field returns" id="until-field" hidden>End date
+        <input id="until" type="date">
       </label>
     </div>
     <div class="grid options">

@@ -5,7 +5,8 @@ const CURRENCIES = ["INR", "USD", "EUR", "GBP", "ILS", "AED", "AUD", "BRL", "CAD
 const ZONE_CURRENCY = { "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Jerusalem": "ILS", "Asia/Dubai": "AED",
   "Asia/Singapore": "SGD", "Europe/London": "GBP", "Asia/Tokyo": "JPY", "Australia/Sydney": "AUD" };
 const FREE_SEARCHES = 250;          // SerpApi free plan, per month
-const SEARCHES_PER_ALERT = 35;      // one a day, plus seller checks when a new low appears
+const SEARCHES_PER_ALERT = 45;      // one a day, plus repeats after empty answers and seller checks; a date range needs twice that
+const MAX_RANGE_DAYS = 60;
 const WAIT_MS = 6 * 60 * 1000;      // a first check normally finishes well within this
 
 const $ = (id) => document.getElementById(id);
@@ -194,11 +195,27 @@ function setUpForm() {
   try {
     const last = JSON.parse(localStorage.getItem("fare-watch-form") || "{}");
     for (const id of ["from", "adults", "cabin", "stops", "currency"]) if (last[id]) $(id).value = last[id];
+    $("date-range").checked = last.range === true;
   } catch { /* storage is off or holds something else: start with an empty form */ }
 
   const today = localISO(new Date());
-  $("depart").min = $("return").min = today;
-  $("depart").addEventListener("change", () => { $("return").min = $("depart").value || today; });
+  const limitDates = () => {
+    const first = $("depart").value || today, last = asDay(first);
+    last.setDate(last.getDate() + MAX_RANGE_DAYS - 1);
+    $("return").min = $("until").min = first;
+    $("until").max = localISO(last);
+  };
+  const showDates = () => {
+    const range = $("date-range").checked;
+    $("depart-label").textContent = range ? "Start date" : "Departs";
+    $("return-field").hidden = range;
+    $("until-field").hidden = !range;
+  };
+  $("depart").min = today;
+  $("depart").addEventListener("change", limitDates);
+  for (const id of ["exact-dates", "date-range"]) $(id).addEventListener("change", showDates);
+  limitDates();
+  showDates();
   $("swap").addEventListener("click", () => { [$("from").value, $("to").value] = [$("to").value, $("from").value]; });
   $("trip-form").addEventListener("submit", submitTrip);
 }
@@ -210,10 +227,14 @@ function submitTrip(event) {
   if (from.error) return fail(from.error, "from");
   if (to.error) return fail(to.error, "to");
   if (from.code === to.code) return fail("Choose two different airports.", "to");
-  const depart = $("depart").value, back = $("return").value;
-  if (!depart) return fail("Choose a departure date.", "depart");
-  if (depart < localISO(new Date())) return fail("The departure date has passed.", "depart");
+  const range = $("date-range").checked, depart = $("depart").value;
+  const back = range ? "" : $("return").value, until = range ? $("until").value : "";
+  if (!depart) return fail(range ? "Choose a start date." : "Choose a departure date.", "depart");
+  if (depart < localISO(new Date())) return fail(range ? "The start date has passed." : "The departure date has passed.", "depart");
   if (back && back < depart) return fail("The return date is before the departure date.", "return");
+  if (range && !until) return fail("Choose an end date.", "until");
+  if (range && until <= depart) return fail("The end date must be after the start date.", "until");
+  if (range && Math.round((asDay(until) - asDay(depart)) / 864e5) >= MAX_RANGE_DAYS) return fail(`A date range can cover up to ${MAX_RANGE_DAYS} days.`, "until");
   $("form-error").hidden = true;
   for (const [id, { code }] of [["from", from], ["to", to]]) {
     const known = AIRPORTS.find((a) => a[0] === code);
@@ -221,9 +242,9 @@ function submitTrip(event) {
   }
 
   const form = Object.fromEntries(["from", "adults", "cabin", "stops", "currency"].map((id) => [id, $(id).value]));
-  try { localStorage.setItem("fare-watch-form", JSON.stringify(form)); } catch { /* not essential */ }
+  try { localStorage.setItem("fare-watch-form", JSON.stringify({ ...form, range })); } catch { /* not essential */ }
   if (preview) return showNotice("This is a preview with sample data, so it cannot search.");
-  attempt(() => startTrip({ from: from.code, to: to.code, depart, return: back || null, adults: form.adults, cabin: form.cabin,
+  attempt(() => startTrip({ from: from.code, to: to.code, depart, until: until || null, return: back || null, adults: form.adults, cabin: form.cabin,
     stops: form.stops, currency: form.currency, daily: $("daily").checked }));
 }
 
@@ -306,7 +327,8 @@ function historyChart(history, currency, width) {
     const px = x(times[at]);
     cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", px); dot.setAttribute("cy", y(history[at].price));
-    tip.replaceChildren(el("b", {}, money(history[at].price, currency)), `${niceDay(history[at].date)} · ${history[at].airline}`);
+    const { date, airline, fly } = history[at];
+    tip.replaceChildren(el("b", {}, money(history[at].price, currency)), `${niceDay(date)} · ${airline}${fly ? `, flying ${niceDay(fly)}` : ""}`);
     tip.hidden = false;
     const scale = root.clientWidth / width, half = tip.offsetWidth / 2;
     tip.style.left = `${Math.max(half, Math.min(root.clientWidth - half, px * scale))}px`;
@@ -381,6 +403,19 @@ function sellersTable(watch) {
         el("td", { className: "num" }, el("b", {}, money(o.price, currency)))))))));
 }
 
+const shortDay = (iso) => niceDay(iso, { weekday: "short", day: "numeric", month: "short" });
+
+/* The lowest price for each day of a date range, like an airline's fare calendar. */
+function daysGrid(watch) {
+  const { days, fly } = watch.latest, { trip } = watch, lowest = Math.min(...days.map((d) => d.price));
+  const link = (date) => `https://www.google.com/travel/flights?${new URLSearchParams({ q: `Flights from ${trip.from} to ${trip.to} on ${date} one way` })}`;
+  return el("section", { className: "days" }, el("h4", {}, "Fares by travel day"),
+    el("p", { className: "hint" }, "Press a day to open it in Google Flights. Prices for the other days can differ slightly there."),
+    el("ol", {}, days.map(({ date, price }) => el("li", { className: price === lowest ? "best" : "" },
+      el("a", { href: date === fly ? watch.latest.link : link(date), target: "_blank", rel: "noopener" },
+        shortDay(date), el("b", {}, money(price, trip.currency)), price === lowest ? "Cheapest" : null)))));
+}
+
 function panel(key, title, content) {
   const box = el("details", { open: opened.has(key) }, el("summary", {}, title), content);
   box.addEventListener("toggle", () => opened[box.open ? "add" : "delete"](key));
@@ -392,9 +427,12 @@ function priceFacts(watch) {
   const low = history.reduce((a, b) => (b.price < a.price ? b : a)), gap = before ? latest.price - before.price : 0;
   const offer = watch.sellers?.offers[0];   // only worth a line when it beats the listed price, on the same day
   const seller = offer && watch.sellers.date === latest.checked.slice(0, 10) && offer.price < latest.price ? offer : null;
+  const sameDays = latest.days?.filter((d) => d.price === latest.price && d.date !== latest.fly);
   return el("div", { className: "facts" },
     el("p", { className: "hint" }, `Lowest price on ${niceDay(latest.checked.slice(0, 10))}`),
     el("p", { className: "price" }, money(latest.price, trip.currency)),
+    latest.fly && el("p", {}, "Cheapest day to fly: ", el("b", {}, longDay(latest.fly))),
+    sameDays?.length > 0 && el("p", {}, `Same price on ${sameDays.slice(0, 4).map((d) => shortDay(d.date)).join(", ")}${sameDays.length > 4 ? ` and ${sameDays.length - 4} more` : ""}`),
     el("p", {}, `${best.airlines.join(", ")}, ${stopsText(best).toLowerCase()}, ${niceLength(best.minutes)}`),
     seller && el("p", {}, `${seller.name} sells it for `, el("b", {}, money(seller.price, trip.currency))),
     before && el("p", { className: gap < 0 ? "down" : gap > 0 ? "up" : "" },
@@ -424,7 +462,7 @@ function tripCard(issue, watch) {
   const on = issue.state === "open", trip = watch?.trip;
   const card = el("article", { className: "panel trip", "data-trip": issue.number });
   const again = on && isRechecking(issue, watch);
-  const details = trip && [trip.return ? `${longDay(trip.depart)} to ${longDay(trip.return)}` : `${longDay(trip.depart)}, one way`,
+  const details = trip && [trip.until ? `Cheapest day from ${longDay(trip.depart)} to ${longDay(trip.until)}, one way` : trip.return ? `${longDay(trip.depart)} to ${longDay(trip.return)}` : `${longDay(trip.depart)}, one way`,
     `${trip.adults} adult${trip.adults > 1 ? "s" : ""}`, trip.cabin, trip.stops === "any" ? null : trip.stops === "nonstop" ? "nonstop" : `${trip.stops} stops`]
     .filter(Boolean).join(" · ");
   const state = !on ? (trip?.daily ? "Alerts stopped" : "One-time search") : watch?.latest || watch?.problem ? "Daily alerts on" : "Checking prices";
@@ -449,8 +487,9 @@ function tripCard(issue, watch) {
 
   const chartSlot = el("div");
   card.append(el("div", { className: "trip-body" }, priceFacts(watch), chartSlot));
+  if (watch.latest.days) chartSlot.append(daysGrid(watch));
   if (watch.history.length > 1) {
-    chartSlot.append(el("p", { className: "hint" }, `Lowest price each day (${trip.currency})`));
+    chartSlot.append(el("p", { className: "hint" }, `How the lowest price has changed (${trip.currency})`));
     const holder = el("div"); chartSlot.append(holder);
     let drawn = 0;
     new ResizeObserver(([entry]) => {
@@ -464,7 +503,7 @@ function tripCard(issue, watch) {
   const view = views[issue.number] ||= { sort: "price", nonstop: false }, flightsSlot = el("div");
   const redraw = (focus) => { flightsSlot.replaceChildren(flightsTable(watch, view, redraw)); if (focus) flightsSlot.querySelector(focus)?.focus(); };
   redraw();
-  card.append(panel(`f${issue.number}`, `Compare ${watch.latest.flights.length} flights`, flightsSlot));
+  card.append(panel(`f${issue.number}`, `Compare ${watch.latest.flights.length} flights${watch.latest.fly ? ` on ${shortDay(watch.latest.fly)}` : ""}`, flightsSlot));
   if (watch.sellers) card.append(panel(`s${issue.number}`, `Compare ${watch.sellers.offers.length} seller${watch.sellers.offers.length > 1 ? "s" : ""}`, sellersTable(watch)));
   return card;
 }
@@ -487,10 +526,11 @@ async function refresh() {
   const picture = JSON.stringify([trips.map((i) => [i.number, i.state]), data.watches, trips.filter(isWaiting).map((i) => [i.number, Date.now() - new Date(i.updated_at) > WAIT_MS])]);
   if (picture === drawn) return waiting;
   drawn = picture;
-  const active = trips.filter((i) => i.state === "open").length;
+  const on = trips.filter((i) => i.state === "open"), active = on.length;
+  const searches = on.reduce((sum, i) => sum + SEARCHES_PER_ALERT * (data.watches[i.number]?.trip?.until ? 2 : 1), 0);
   $("trips").replaceChildren(...(trips.length ? trips.map((i) => tripCard(i, data.watches[i.number]))
     : [el("p", { className: "panel empty" }, el("b", {}, "No trips yet"), "Enter a route above to see fares and start a daily alert.")]));
-  $("quota").textContent = `${active} daily alert${active === 1 ? " uses" : "s use"} roughly ${active * SEARCHES_PER_ALERT} of the ${FREE_SEARCHES} searches a month on SerpApi’s free plan.`;
+  $("quota").textContent = `${active} daily alert${active === 1 ? " uses" : "s use"} roughly ${searches} of the ${FREE_SEARCHES} searches a month on SerpApi’s free plan.`;
   $("quota").hidden = !active;
   return waiting;
 }

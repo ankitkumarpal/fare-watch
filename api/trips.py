@@ -10,6 +10,7 @@ stranger, or a stuck browser, from using up the month's price searches.
 
 import json
 import os
+import re
 import sys
 import urllib.error
 from datetime import datetime, timezone
@@ -19,9 +20,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "tracker"))
 import flights  # noqa: E402
 
-MAX_OPEN = 7          # daily alerts running at once; about what SerpApi's free plan can feed
+MAX_OPEN = 5          # daily alerts running at once; about what SerpApi's free plan can feed.
+                      # A date range counts as two, because it needs two searches a day.
 MAX_NEW_PER_DAY = 10
-FIELDS = {"From": "from", "To": "to", "Depart": "depart", "Return": "return", "Adults": "adults",
+FIELDS = {"From": "from", "To": "to", "Depart": "depart", "Depart until": "until", "Return": "return", "Adults": "adults",
           "Cabin": "cabin", "Stops": "stops", "Currency": "currency"}
 
 
@@ -56,9 +58,13 @@ def list_trips():
     return {"repo": os.environ["GITHUB_REPOSITORY"], "issues": [slim(i) for i in all_trips()], "watches": saved["watches"]}
 
 
-def check_room(trips, adding_new):
-    if sum(t["state"] == "open" for t in trips) >= MAX_OPEN:
-        raise Refused(429, f"{MAX_OPEN} daily alerts are already running. Stop one first.")
+def weight(body):
+    return 2 if re.search(r"^Depart until: \d", body or "", re.M) else 1
+
+
+def check_room(trips, body, adding_new):
+    if sum(weight(t["body"]) for t in trips if t["state"] == "open") + weight(body) > MAX_OPEN:
+        raise Refused(429, "Your daily alerts already use up the free searches. Stop one first.")
     day = datetime.now(timezone.utc).date().isoformat()
     if adding_new and sum(t["created_at"].startswith(day) for t in trips) >= MAX_NEW_PER_DAY:
         raise Refused(429, f"{MAX_NEW_PER_DAY} searches were already started today. Try again tomorrow.")
@@ -76,13 +82,16 @@ def start_trip(asked):
         raise Refused(400, str(err)) from None
     if trip["depart"] < flights.today().isoformat():
         raise Refused(400, "The departure date has passed.")
-    check_room(all_trips(), adding_new=True)
     # Written from the checked values only, never from what was sent.
-    body = [f"{label}: {trip[key] or 'one way'}" for label, key in FIELDS.items()]
+    body = [f"{label}: {trip[key] or 'one way'}" for label, key in FIELDS.items() if trip[key] or key == "return"]
     body += [f"Daily alerts: {'yes' if trip['daily'] else 'no'}", "",
              "Started from the Fare Watch page. Close this issue at any time to stop the alerts.", flights.MARKER]
+    body = "\n".join(body)
+    check_room(all_trips(), body, adding_new=True)
     dates = flights.nice_day(trip["depart"]) + (f" to {flights.nice_day(trip['return'])}" if trip["return"] else "")
-    return slim(flights.github("/issues", "POST", {"title": f"✈ {trip['from']} → {trip['to']}, {dates}", "body": "\n".join(body)}))
+    if trip["until"]:
+        dates = f"cheapest day {flights.nice_day(trip['depart'])} to {flights.nice_day(trip['until'])}"
+    return slim(flights.github("/issues", "POST", {"title": f"✈ {trip['from']} → {trip['to']}, {dates}", "body": body}))
 
 
 def switch_trip(asked):
@@ -94,7 +103,7 @@ def switch_trip(asked):
     if not trip:
         raise Refused(404, "That trip no longer exists.")
     if turn_on and trip["state"] != "open":
-        check_room(trips, adding_new=False)
+        check_room(trips, trip["body"], adding_new=False)
     return slim(flights.github(f"/issues/{number}", "PATCH", {"state": "open" if turn_on else "closed"}))
 
 

@@ -31,6 +31,7 @@ class World:
     def __init__(self):
         self.prices, self.searches, self.comments, self.closed, self.pushes = [500, 420, 610], [], [], [], []
         self.issues, self.error, self.sellers, self.status = [], None, True, 200
+        self.calendar, self.by_day = {}, {}  # date -> price in the calendar, and in a search for that day
         self.empty = 0  # how many searches still come back with nothing
 
     def search(self, q):
@@ -40,6 +41,8 @@ class World:
         if self.empty:
             self.empty -= 1
             return {"error": "Google Flights hasn't returned any results for this query."} if self.empty % 2 else {"best_flights": []}
+        if q["engine"] == "google_flights_calendar":
+            return {"prices": [{"outbound_date": d, "price": p} for d, p in self.calendar.items()]}
         if "booking_token" in q:
             return {"booking_options": [
                 {"together": {"book_with": "Trip Shop", "price": 415}},
@@ -49,7 +52,8 @@ class World:
         if "departure_token" in q:
             return {"other_flights": [itinerary(450, booking_token="B2"), itinerary(420, booking_token="B1")]}
         token = {"departure_token": "D"} if q["type"] == "1" else {"booking_token": "B"}
-        return {"best_flights": [itinerary(p, **token) for p in self.prices],
+        prices = self.by_day.get(q["outbound_date"], self.prices)
+        return {"best_flights": [itinerary(p, **token) for p in prices],
                 "other_flights": [itinerary(None), {"price": 5}],
                 "price_insights": {"price_level": "low", "typical_price_range": [550, 700]},
                 "search_metadata": {"google_flights_url": "https://www.google.com/travel/flights?tfs=abc"}}
@@ -240,6 +244,66 @@ class TrackerTest(unittest.TestCase):
         flights.daily()
         self.assertIn("USD 420", self.world.comments[-1]["body"])
         self.assertIsNone(self.saved()["problem"])
+
+    def start_range(self, calendar, by_day, **changes):
+        self.world.calendar, self.world.by_day = calendar, by_day
+        issue = self.issue(**{"Depart until": "2030-02-13", **changes})
+        self.send(issue)
+        return issue
+
+    def test_date_range_finds_the_cheapest_day(self):
+        issue = self.start_range({"2030-02-10": 500, "2030-02-11": 430, "2030-02-12": None, "2030-02-13": 610, "2030-03-01": 1},
+                                 {"2030-02-11": [440, 425]})
+        calendar, flights_search, _ = self.world.searches
+        self.assertEqual((calendar["engine"], calendar["type"], calendar["date_range_start"], calendar["date_range_end"]),
+                         ("google_flights_calendar", "2", "2030-02-10", "2030-02-13"))
+        self.assertNotIn("outbound_date", calendar)
+        self.assertEqual(flights_search["outbound_date"], "2030-02-11")
+        text = self.world.comments[0]["body"]
+        self.assertIn("**Lowest price today: USD 425** · fly on Mon 11 Feb", text)
+        self.assertLess(text.index("| Mon 11 Feb | USD 425 |"), text.index("| Sun 10 Feb | USD 500 |"))
+        self.assertIn("Fly on Mon 11 Feb.", self.world.pushes[0]["message"])
+        saved = self.saved()
+        self.assertEqual(saved["latest"]["days"], [{"date": "2030-02-10", "price": 500}, {"date": "2030-02-11", "price": 425},
+                                                   {"date": "2030-02-13", "price": 610}])
+        self.assertEqual((saved["latest"]["fly"], saved["history"][0]["fly"]), ("2030-02-11", "2030-02-11"))
+
+        self.day = date(2030, 2, 12)          # the first days of the range are over
+        self.world.calendar, self.world.by_day = {"2030-02-10": 1, "2030-02-12": 700, "2030-02-13": 650}, {"2030-02-13": [650]}
+        flights.daily()
+        self.assertEqual(self.saved()["latest"]["fly"], "2030-02-13")
+        self.assertIn("Up USD 225", self.world.comments[-1]["body"])
+        self.day = date(2030, 2, 14)
+        flights.daily()
+        self.assertEqual(self.world.closed, [issue["number"]], "alerts end when the whole range is over")
+
+    def test_a_stale_calendar_price_does_not_win(self):
+        self.start_range({"2030-02-10": 500, "2030-02-11": 300}, {"2030-02-11": [900], "2030-02-10": [510]})
+        saved = self.saved()["latest"]
+        self.assertEqual((saved["fly"], saved["price"]), ("2030-02-10", 510))
+        self.assertEqual([d["price"] for d in saved["days"]], [510, 900], "the list shows what the searches found")
+
+    def test_a_calendar_without_prices_is_tried_again(self):
+        self.start_range({}, {})
+        self.assertEqual(len(self.world.searches), 3)
+        self.assertIn("no prices for these dates", self.saved()["problem"]["text"])
+
+    def test_date_range_mistakes_are_explained(self):
+        for changes, words in [({"Depart until": "2030-02-09"}, "before the start"), ({"Depart until": "2030-04-30"}, "up to 60 days"),
+                               ({"Depart until": "soon"}, "YYYY-MM-DD"), ({"Return": "2030-02-20"}, "one-way trips only")]:
+            with self.subTest(changes):
+                with self.assertRaisesRegex(flights.CheckFailed, words):
+                    flights.parse_request(self.issue(**{"Depart until": "2030-02-13", **changes})["body"])
+
+    def test_trips_saved_before_date_ranges_keep_their_history(self):
+        issue = self.issue()
+        self.send(issue)
+        data = json.loads(flights.DATA_FILE.read_text())
+        del data["watches"]["1"]["trip"]["until"]
+        flights.DATA_FILE.write_text(json.dumps(data))
+        self.day += timedelta(days=1)
+        flights.daily()
+        self.assertEqual(len(self.saved()["history"]), 2)
 
     def test_missing_key_explains_what_to_do(self):
         os.environ["SERPAPI_KEY"] = ""
