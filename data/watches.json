@@ -310,7 +310,30 @@
    },
    "problem": null,
    "open": false
+  },
+  "3": {
+   "issue": 3,
+   "trip": {
+    "from": "BLR",
+    "to": "LKO",
+    "depart": "2026-12-25",
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [],
+   "latest": null,
+   "sellers": null,
+   "problem": {
+    "date": "2026-12-17",
+    "at": "2026-12-17T15:09:21Z",
+    "text": "Google Flights hasn't returned any results for this query."
+   },
+   "open": true
   }
  },
- "updated": "2026-12-17T15:08:09Z"
+ "updated": "2026-12-17T15:09:21Z"
 }
