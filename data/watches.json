@@ -324,16 +324,157 @@
     "currency": "INR",
     "daily": true
    },
-   "history": [],
-   "latest": null,
-   "sellers": null,
-   "problem": {
-    "date": "2026-12-17",
-    "at": "2026-12-17T15:09:21Z",
-    "text": "Google Flights hasn't returned any results for this query."
+   "history": [
+    {
+     "date": "2026-12-17",
+     "price": 10949,
+     "airline": "Air India Express"
+    }
+   ],
+   "latest": {
+    "checked": "2026-12-17T15:33:59Z",
+    "price": 10949,
+    "flights": [
+     {
+      "price": 10949,
+      "airlines": [
+       "Air India Express"
+      ],
+      "numbers": [
+       "IX 2019"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 10:30",
+      "to": "LKO",
+      "arrives": "2026-12-25 13:05",
+      "minutes": 155,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 11036,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 903"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 19:30",
+      "to": "LKO",
+      "arrives": "2026-12-25 22:00",
+      "minutes": 150,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 11387,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6596"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 12:05",
+      "to": "LKO",
+      "arrives": "2026-12-25 14:30",
+      "minutes": 145,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 11973,
+      "airlines": [
+       "Akasa Air"
+      ],
+      "numbers": [
+       "QP 1521"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 12:25",
+      "to": "LKO",
+      "arrives": "2026-12-25 15:05",
+      "minutes": 160,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 12187,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 451"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 17:50",
+      "to": "LKO",
+      "arrives": "2026-12-25 20:20",
+      "minutes": 150,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 14088,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6353"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 04:40",
+      "to": "LKO",
+      "arrives": "2026-12-25 07:10",
+      "minutes": 150,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 16423,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6923",
+       "6E 6167"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 14:55",
+      "to": "LKO",
+      "arrives": "2026-12-25 19:35",
+      "minutes": 280,
+      "stops": 1,
+      "via": [
+       "HYD"
+      ]
+     },
+     {
+      "price": 16840,
+      "airlines": [
+       "Akasa Air"
+      ],
+      "numbers": [
+       "QP 1501"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 07:25",
+      "to": "LKO",
+      "arrives": "2026-12-25 10:00",
+      "minutes": 155,
+      "stops": 0,
+      "via": []
+     }
+    ],
+    "level": null,
+    "usual": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTI1agcIARIDQkxScgcIARIDTEtPQAFIAXABmAEC&tfu=EgIIAg"
    },
+   "sellers": null,
+   "problem": null,
    "open": true
   }
  },
- "updated": "2026-12-17T15:09:21Z"
+ "updated": "2026-12-17T15:34:11Z"
 }
