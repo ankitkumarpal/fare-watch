@@ -300,6 +300,8 @@ function setUpConnect() {
     event.preventDefault();
     const value = $("token").value.trim(), button = event.submitter || $("token-form").querySelector("button");
     const fail = (text) => { $("token-error").textContent = text; $("token-error").hidden = false; };
+    if (!value) return fail("The box is empty. Follow steps 1 to 3 above, then paste the token here.");
+    if (/^[0-9a-f]{64}$/i.test(value)) return fail("That looks like your SerpApi key. This box needs the token from GitHub, which starts with github_pat_.");
     if (!/^github_pat_\w{20,}$/.test(value)) return fail("That is not the right kind of token. It should start with github_pat_.");
     button.disabled = true;
     try {
