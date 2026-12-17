@@ -945,7 +945,283 @@
    "sellers": null,
    "problem": null,
    "open": true
+  },
+  "8": {
+   "issue": 8,
+   "trip": {
+    "from": "BLR",
+    "to": "BOM",
+    "depart": "2026-12-25",
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [
+    {
+     "date": "2026-12-17",
+     "price": 6510,
+     "airline": "IndiGo"
+    }
+   ],
+   "latest": {
+    "checked": "2026-12-17T18:54:09Z",
+    "price": 6510,
+    "flights": [
+     {
+      "price": 6510,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 5376"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 20:15",
+      "to": "BOM",
+      "arrives": "2026-12-25 22:10",
+      "minutes": 115,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6510,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 5094"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 22:00",
+      "to": "BOM",
+      "arrives": "2026-12-26 00:10",
+      "minutes": 130,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6825,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 5082"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 19:00",
+      "to": "BOM",
+      "arrives": "2026-12-25 21:00",
+      "minutes": 120,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2402"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 07:20",
+      "to": "BOM",
+      "arrives": "2026-12-25 09:05",
+      "minutes": 105,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2604"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 09:00",
+      "to": "BOM",
+      "arrives": "2026-12-25 10:55",
+      "minutes": 115,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2630"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 12:30",
+      "to": "BOM",
+      "arrives": "2026-12-25 14:25",
+      "minutes": 115,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2622"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 16:25",
+      "to": "BOM",
+      "arrives": "2026-12-25 18:25",
+      "minutes": 120,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2850"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 20:15",
+      "to": "BOM",
+      "arrives": "2026-12-25 22:15",
+      "minutes": 120,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2642"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 21:45",
+      "to": "BOM",
+      "arrives": "2026-12-25 23:45",
+      "minutes": 120,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2852"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 10:20",
+      "to": "BOM",
+      "arrives": "2026-12-25 12:25",
+      "minutes": 125,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 6990,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 3347"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 18:00",
+      "to": "BOM",
+      "arrives": "2026-12-25 20:05",
+      "minutes": 125,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 7137,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2854"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 15:25",
+      "to": "BOM",
+      "arrives": "2026-12-25 17:25",
+      "minutes": 120,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 7137,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2483"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 14:45",
+      "to": "BOM",
+      "arrives": "2026-12-25 16:50",
+      "minutes": 125,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 7452,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2624"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 13:30",
+      "to": "BOM",
+      "arrives": "2026-12-25 15:40",
+      "minutes": 130,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 7560,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 5255"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-25 17:35",
+      "to": "BOM",
+      "arrives": "2026-12-25 19:30",
+      "minutes": 115,
+      "stops": 0,
+      "via": []
+     }
+    ],
+    "level": "high",
+    "usual": [
+     4700,
+     6500
+    ],
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTI1agcIARIDQkxScgcIARIDQk9NQAFIAXABmAEC&tfu=EgIIAg"
+   },
+   "sellers": null,
+   "problem": null,
+   "open": true
   }
  },
- "updated": "2026-12-17T16:05:09Z"
+ "updated": "2026-12-17T18:54:19Z"
 }
