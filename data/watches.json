@@ -750,7 +750,30 @@
    "sellers": null,
    "problem": null,
    "open": true
+  },
+  "6": {
+   "issue": 6,
+   "trip": {
+    "from": "BLR",
+    "to": "IXL",
+    "depart": "2026-12-17",
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [],
+   "latest": null,
+   "sellers": null,
+   "problem": {
+    "date": "2026-12-17",
+    "at": "2026-12-17T16:03:18Z",
+    "text": "Google Flights showed no priced flights for this date, even after three tries. It will be checked again at the next daily check."
+   },
+   "open": true
   }
  },
- "updated": "2026-12-17T16:02:05Z"
+ "updated": "2026-12-17T16:03:18Z"
 }
