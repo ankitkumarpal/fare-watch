@@ -13,14 +13,122 @@
     "currency": "INR",
     "daily": true
    },
-   "history": [],
-   "latest": null,
+   "history": [
+    {
+     "date": "2026-12-17",
+     "price": 14979,
+     "airline": "Akasa Air"
+    }
+   ],
+   "latest": {
+    "checked": "2026-12-17T14:52:46Z",
+    "price": 14979,
+    "flights": [
+     {
+      "price": 14979,
+      "airlines": [
+       "Akasa Air"
+      ],
+      "numbers": [
+       "QP 1134",
+       "QP 1129"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:10",
+      "to": "LKO",
+      "arrives": "2026-12-18 10:25",
+      "minutes": 735,
+      "stops": 1,
+      "via": [
+       "BOM"
+      ]
+     },
+     {
+      "price": 16685,
+      "airlines": [
+       "Air India"
+      ],
+      "numbers": [
+       "AI 2488",
+       "AI 2499"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "LKO",
+      "arrives": "2026-12-18 06:25",
+      "minutes": 505,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 17636,
+      "airlines": [
+       "Air India Express"
+      ],
+      "numbers": [
+       "IX 1260",
+       "IX 1263"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 21:25",
+      "to": "LKO",
+      "arrives": "2026-12-18 08:10",
+      "minutes": 645,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     },
+     {
+      "price": 17674,
+      "airlines": [
+       "Air India",
+       "Air India Express"
+      ],
+      "numbers": [
+       "AI 2642",
+       "IX 1026"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 21:45",
+      "to": "LKO",
+      "arrives": "2026-12-18 13:25",
+      "minutes": 940,
+      "stops": 1,
+      "via": [
+       "BOM"
+      ]
+     },
+     {
+      "price": 23602,
+      "airlines": [
+       "Air India",
+       "Air India Express"
+      ],
+      "numbers": [
+       "AI 2488",
+       "IX 1263"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-17 22:00",
+      "to": "LKO",
+      "arrives": "2026-12-18 08:10",
+      "minutes": 610,
+      "stops": 1,
+      "via": [
+       "DEL"
+      ]
+     }
+    ],
+    "level": null,
+    "usual": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTE3agcIARIDQkxScgcIARIDTEtPQAFIAXABmAEC&tfu=EgIIAg"
+   },
    "sellers": null,
-   "problem": {
-    "date": "2026-12-17",
-    "text": "The flight-price key is missing. Add a repository secret named SERPAPI_KEY, then comment **check** here."
-   }
+   "problem": null
   }
  },
- "updated": "2026-12-17T14:46:40Z"
+ "updated": "2026-12-17T14:53:05Z"
 }
