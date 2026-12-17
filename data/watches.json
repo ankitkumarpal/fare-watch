@@ -944,7 +944,7 @@
    },
    "sellers": null,
    "problem": null,
-   "open": true
+   "open": false
   },
   "8": {
    "issue": 8,
@@ -1499,5 +1499,5 @@
    "open": false
   }
  },
- "updated": "2026-12-17T18:59:21Z"
+ "updated": "2026-12-17T18:59:39Z"
 }
