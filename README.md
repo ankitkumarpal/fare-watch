@@ -14,7 +14,7 @@ Emails need no setup. GitHub sends them to the address in your [notification set
 
 ## Use it
 
-- **Connect once:** the first time you search on a device, the page asks for a GitHub access token. Follow the three steps it shows. Choose only this repository; the one permission it needs, Issues (read and write), is already filled in. The token stays in that browser.
+- **Connect once:** the first time you search on a device, the page asks for a GitHub access token. Follow the three steps it shows. Choose only this repository; the one permission it needs, Issues (read and write), is already filled in. The token stays in that browser. To connect another browser, press **Copy token for another browser** at the bottom of the page and paste it there.
 - **Search:** fill in the trip and press **Compare prices**. The fares appear on the page in about a minute.
 - **Stop:** press **Stop alerts** on the page, or reply `stop` to any alert email. **Restart alerts** turns them on again.
 - **Check now:** comment `check` on the trip's issue.

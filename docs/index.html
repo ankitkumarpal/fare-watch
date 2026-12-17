@@ -86,6 +86,7 @@
       <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b id="repo-name"></b>.</li>
       <li>Press <b>Generate token</b>, copy the token and paste it here.</li>
     </ol>
+    <p><b>Already connected in another browser?</b> Skip these steps. Open Fare Watch there, press <b>Copy token</b> at the bottom of the page, and paste it here.</p>
     <form id="token-form" class="token-row" novalidate>
       <label class="field">GitHub access token
         <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
@@ -93,7 +94,7 @@
       <button type="submit" class="primary">Connect</button>
     </form>
     <p id="token-error" class="error" role="alert" hidden></p>
-    <p class="hint">The token is kept in this browser and sent only to GitHub. Connect once on each device you use.</p>
+    <p class="hint">The token is kept in this browser and sent only to GitHub. You only need to connect to search or to stop alerts; saved prices show without it.</p>
   </section>
 
   <section aria-labelledby="trips-title">
@@ -109,7 +110,10 @@
 
 <footer class="wrap hint">
   <p>Fares come from Google Flights and can change before you book. Always confirm the final price with the seller.</p>
-  <button type="button" id="disconnect" class="quiet" hidden>Disconnect this browser from GitHub</button>
+  <div id="connection" class="actions" hidden>
+    <button type="button" id="copy-token">Copy token for another browser</button>
+    <button type="button" id="disconnect">Disconnect this browser</button>
+  </div>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

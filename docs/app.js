@@ -33,7 +33,7 @@ function readToken() {
 function keepToken(value) {
   token = value;
   try { value ? localStorage.setItem(TOKEN_KEY, value) : localStorage.removeItem(TOKEN_KEY); } catch { /* kept for this visit only */ }
-  $("disconnect").hidden = !value;
+  $("connection").hidden = !value;
 }
 
 class NeedsToken extends Error {}
@@ -294,7 +294,16 @@ function setUpConnect() {
   const details = { name: "Fare Watch page", description: "Lets the Fare Watch page start and stop trips.", target_name: owner, expires_in: 366, issues: "write" };
   $("token-link").href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams(details)}`;
   $("repo-name").textContent = repo.split("/")[1];
-  $("disconnect").hidden = !token;
+  $("connection").hidden = !token;
+  $("copy-token").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(token);
+      showNotice("Token copied. In the other browser, open Fare Watch, press Compare prices and paste it in the yellow box. Treat it like a password.");
+    } catch {
+      showNotice("This browser did not allow copying. Create a second token for the other browser instead.");
+    }
+    $("notice").scrollIntoView({ block: "center" });
+  });
   $("disconnect").addEventListener("click", () => { keepToken(null); showNotice("This browser is disconnected. Your daily alerts keep running."); });
   $("token-form").addEventListener("submit", async (event) => {
     event.preventDefault();
