@@ -561,15 +561,22 @@ function showSignIn(problem = "") {
   if (clientId) drawGoogleButton();
 }
 
+let googleLoading = null;
 function loadGoogle() {
   if (window.google?.accounts?.id) return Promise.resolve();
-  return new Promise((done, fail) => {
+  googleLoading ??= new Promise((done, fail) => {
     const script = el("script", { src: "https://accounts.google.com/gsi/client", async: true });
     script.addEventListener("load", done);
-    script.addEventListener("error", () => fail(new Error("Google sign-in could not be loaded. Check your connection and refresh the page.")));
+    script.addEventListener("error", () => {
+      googleLoading = null;
+      fail(new Error("Google sign-in could not be loaded. Check your connection and refresh the page."));
+    });
     document.head.append(script);
   });
+  return googleLoading;
 }
+
+let googleReady = false;
 
 async function drawGoogleButton() {
   try {
@@ -579,7 +586,11 @@ async function drawGoogleButton() {
     $("signin-problem").hidden = false;
     return;
   }
-  google.accounts.id.initialize({ client_id: clientId, callback: signIn, ux_mode: "popup", auto_select: false, context: "signin" });
+  if (!googleReady) {
+    google.accounts.id.initialize({ client_id: clientId, callback: signIn, ux_mode: "popup", auto_select: false, context: "signin" });
+    googleReady = true;
+  }
+  $("google-button").replaceChildren();   // draw one button, however often the sign-in screen is shown
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
   google.accounts.id.renderButton($("google-button"), { type: "standard", theme: dark ? "filled_black" : "outline",
     size: "large", text: "signin_with", shape: "rectangular", logo_alignment: "left", width: 260 });
@@ -631,6 +642,6 @@ $("refresh").addEventListener("click", async () => {
   $("refresh").disabled = false;
 });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !preview && Date.now() - lastRefresh > 60000) refresh();
+  if (!document.hidden && !preview && !$("trips-area").hidden && Date.now() - lastRefresh > 60000) refresh();
 });
 start();
