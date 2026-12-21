@@ -1883,7 +1883,353 @@
    },
    "problem": null,
    "open": true
+  },
+  "12": {
+   "issue": 12,
+   "trip": {
+    "account": "c5a9231d47beab302f27c9f8",
+    "from": "BLR",
+    "to": "DEL",
+    "depart": "2026-12-29",
+    "until": null,
+    "return": null,
+    "adults": 1,
+    "cabin": "economy",
+    "stops": "any",
+    "currency": "INR",
+    "daily": true
+   },
+   "history": [
+    {
+     "date": "2026-12-21",
+     "price": 9610,
+     "airline": "Akasa Air"
+    }
+   ],
+   "latest": {
+    "checked": "2026-12-21T13:49:29Z",
+    "price": 9610,
+    "flights": [
+     {
+      "price": 9610,
+      "airlines": [
+       "Akasa Air"
+      ],
+      "numbers": [
+       "QP 1811"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 04:10",
+      "to": "DEL",
+      "arrives": "2026-12-29 07:00",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9610,
+      "airlines": [
+       "Akasa Air"
+      ],
+      "numbers": [
+       "QP 1301"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 05:00",
+      "to": "DEL",
+      "arrives": "2026-12-29 07:55",
+      "minutes": 175,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9618,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6067",
+       "6E 6031"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 16:45",
+      "to": "DEL",
+      "arrives": "2026-12-29 21:25",
+      "minutes": 280,
+      "stops": 1,
+      "via": [
+       "HYD"
+      ]
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 2328"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 10:45",
+      "to": "DEL",
+      "arrives": "2026-12-29 13:25",
+      "minutes": 160,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6039"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 17:05",
+      "to": "DEL",
+      "arrives": "2026-12-29 19:50",
+      "minutes": 165,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 870"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 19:30",
+      "to": "DEL",
+      "arrives": "2026-12-29 22:15",
+      "minutes": 165,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 836"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 05:35",
+      "to": "DEL",
+      "arrives": "2026-12-29 08:25",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 844"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 06:45",
+      "to": "DEL",
+      "arrives": "2026-12-29 09:35",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 869"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 13:15",
+      "to": "DEL",
+      "arrives": "2026-12-29 16:05",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 840"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 14:30",
+      "to": "DEL",
+      "arrives": "2026-12-29 17:20",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6034"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 18:05",
+      "to": "DEL",
+      "arrives": "2026-12-29 20:55",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 817"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 20:45",
+      "to": "DEL",
+      "arrives": "2026-12-29 23:35",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6012"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 22:55",
+      "to": "DEL",
+      "arrives": "2026-12-30 01:45",
+      "minutes": 170,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 2313"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 00:30",
+      "to": "DEL",
+      "arrives": "2026-12-29 03:25",
+      "minutes": 175,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9710,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 804"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 03:15",
+      "to": "DEL",
+      "arrives": "2026-12-29 06:10",
+      "minutes": 175,
+      "stops": 0,
+      "via": []
+     }
+    ],
+    "level": "typical",
+    "usual": [
+     9500,
+     10500
+    ],
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTI5agcIARIDQkxScgcIARIDREVMQAFIAXABmAEC&tfu=EgIIAg"
+   },
+   "sellers": {
+    "date": "2026-12-21",
+    "return_flight": null,
+    "offers": [
+     {
+      "name": "Paytm Travel",
+      "price": 8960,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "HappyFares",
+      "price": 9031,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "CheapTicket.in",
+      "price": 9160,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "Cleartrip",
+      "price": 9218,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "Goibibo",
+      "price": 9220,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "ixigo",
+      "price": 9260,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "kiss&fly",
+      "price": 9315,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "Agoda",
+      "price": 9413,
+      "airline": false,
+      "fare": ""
+     },
+     {
+      "name": "Akasa Air",
+      "price": 9610,
+      "airline": true,
+      "fare": ""
+     },
+     {
+      "name": "Aertrip",
+      "price": 9867,
+      "airline": false,
+      "fare": ""
+     }
+    ]
+   },
+   "problem": null,
+   "open": true
   }
  },
- "updated": "2026-12-21T12:43:20Z"
+ "updated": "2026-12-21T13:49:30Z"
 }
