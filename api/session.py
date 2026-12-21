@@ -20,6 +20,7 @@ def who(person):
 class handler(core.Handler):
     def do_GET(self):
         self.answer(lambda headers: {"client_id": core.google_client_id(),
+                                     "setup_problem": core.client_id_problem(),
                                      "person": who(core.signed_in(self.headers))})
 
     def do_POST(self):

@@ -194,7 +194,7 @@ class ServerTest(unittest.TestCase):
     # ------------------------------------------------------------ sign-in
 
     def test_sign_in_and_out(self):
-        self.assertEqual(self.ask("session"), (200, {"client_id": "123-abc.apps.googleusercontent.com", "person": None}))
+        self.assertEqual(self.ask("session"), (200, {"client_id": "123-abc.apps.googleusercontent.com", "setup_problem": None, "person": None}))
         status, answer = self.google("asha")
         self.assertEqual((status, answer["person"]), (200, {"name": "Asha", "email": "asha@gmail.com"}))
         for flag in ("HttpOnly", "Secure", "SameSite=Lax", "Max-Age=2592000"):
@@ -210,6 +210,13 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.ask("session")[1]["client_id"], None)
         self.assertIn("ends in .apps.googleusercontent.com", self.google("asha")[1]["error"])
         self.assertNotIn("GOCSPX", json.dumps(self.google("asha")[1]))
+        self.assertNotIn("GOCSPX-sss", json.dumps(self.ask("session")[1]))
+        self.assertIn("client secret", self.ask("session")[1]["setup_problem"])
+
+    def test_extra_text_around_the_client_id_is_ignored(self):
+        os.environ["GOOGLE_CLIENT_ID"] = ' "Client ID: 123-abc.apps.googleusercontent.com"\n'
+        self.assertEqual(self.ask("session")[1]["client_id"], "123-abc.apps.googleusercontent.com")
+        self.assertEqual(self.ask("session")[1]["setup_problem"], None)
 
     def test_google_must_confirm_the_sign_in(self):
         for changes in ({"aud": "someone-else"}, {"email_verified": "false"}, {"exp": "1"}, {"iss": "evil.example"}):

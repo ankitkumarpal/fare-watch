@@ -125,8 +125,22 @@ def account_id(google_sub):
 
 def google_client_id():
     """The page's Google client ID, which is public. Anything else (such as the client secret) is never handed out."""
+    found = re.search(r"[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com", os.environ.get("GOOGLE_CLIENT_ID", ""))
+    return found.group(0) if found else None
+
+
+def client_id_problem():
+    """What is wrong with the saved GOOGLE_CLIENT_ID, in words that never repeat the value."""
+    if google_client_id():
+        return None
     value = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
-    return value if re.fullmatch(r"[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com", value) else None
+    if not value:
+        return "GOOGLE_CLIENT_ID is missing or empty."
+    if "GOCSPX" in value:
+        return "GOOGLE_CLIENT_ID holds the client secret, not the Client ID."
+    if "googleusercontent" in value:
+        return "GOOGLE_CLIENT_ID is incomplete: the Client ID starts with digits and a dash."
+    return f"GOOGLE_CLIENT_ID is not a Client ID ({len(value)} characters, none ending in .apps.googleusercontent.com)."
 
 
 def owner_email():
