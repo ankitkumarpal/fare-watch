@@ -16,7 +16,6 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -207,11 +206,13 @@ def ended_cookie():
 
 def signed_in(headers):
     """The person a request comes from, or None."""
-    try:
-        jar = SimpleCookie(headers.get("Cookie") or "")
-    except Exception:  # noqa: BLE001 - a malformed cookie header means nobody is signed in
-        return None
-    value = jar[COOKIE].value if COOKIE in jar else ""
+    # Read the header by hand: Python's SimpleCookie stops at the first cookie it dislikes, such as
+    # Google's g_state={"i_l":0}, and would then miss ours.
+    value = ""
+    for part in (headers.get("Cookie") or "").split(";"):
+        name, _, content = part.strip().partition("=")
+        if name == COOKIE:
+            value = content.strip().strip('"')
     payload, _, signature = value.partition(".")
     if not payload or not hmac.compare_digest(signature, sign("session", payload, 64)):
         return None

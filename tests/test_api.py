@@ -205,6 +205,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.ask("session", "DELETE", who="asha")[1], {"person": None})
         self.assertEqual(self.ask("trips", who="asha")[0], 401)
 
+    def test_other_cookies_on_the_page_do_not_sign_you_out(self):
+        self.google("asha")
+        ours = self.cookies["asha"]
+        for jar in ('g_state={"i_l":0,"i_ll":1797860000000}; ' + ours,
+                    ours + '; g_state={"i_l":0}', 'a=b; c="d e"; ' + ours + "; x=[1,2]"):
+            with self.subTest(jar):
+                self.cookies["asha"] = jar
+                self.assertEqual(self.ask("trips", who="asha")[0], 200)
+
     def test_a_client_secret_is_never_handed_out(self):
         os.environ["GOOGLE_CLIENT_ID"] = "GOCSPX-" + "s" * 28
         self.assertEqual(self.ask("session")[1]["client_id"], None)
