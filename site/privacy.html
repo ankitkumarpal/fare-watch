@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Privacy · Fare Watch</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="sign">
+  <div class="wrap sign-row">
+    <img src="icon.svg" alt="" width="44" height="44">
+    <h1>Fare Watch</h1>
+  </div>
+</header>
+<main class="wrap">
+  <article class="panel prose">
+    <h2>Privacy</h2>
+    <p class="hint">Last updated 21 December 2026</p>
+
+    <h3>What Fare Watch keeps</h3>
+    <ul>
+      <li><b>From Google, when you sign in:</b> your name, your email address, and an ID that tells your account apart from others. Nothing else: Fare Watch cannot see your Gmail, contacts, files or password.</li>
+      <li><b>The trips you search:</b> airports, dates, number of adults, cabin, stops, currency, and the prices found each day.</li>
+      <li><b>A sign-in cookie</b> that keeps you signed in for 30 days. There are no advertising or tracking cookies.</li>
+    </ul>
+
+    <h3>What it is used for</h3>
+    <p>Only to show you your trips and to email you the lowest price until you stop the alerts. Fare Watch has no ads and does not sell or share your details.</p>
+
+    <h3>Where it is stored</h3>
+    <ul>
+      <li>Your name and email address are kept in a private GitHub repository that only the site's owner can open.</li>
+      <li>Trips and prices are kept in a <a href="https://github.com/ankitkumarpal/fare-watch">public GitHub repository</a>, so anyone can see the routes and dates that are tracked. They are marked with a code, never with your name or email address.</li>
+    </ul>
+
+    <h3>Services that are involved</h3>
+    <ul>
+      <li><b>Google</b> confirms who you are when you sign in.</li>
+      <li><b>SerpApi</b> looks up fares on Google Flights. It receives the trip, never who you are.</li>
+      <li><b>Gmail</b> sends the alert emails.</li>
+      <li><b>GitHub</b> stores the data and runs the daily price check. <b>Vercel</b> hosts this page.</li>
+    </ul>
+
+    <h3>Stopping and deleting</h3>
+    <p>Press <b>Stop alerts</b> on the page, or <b>Stop these alerts</b> in any alert email, and no more emails are sent for that trip. To have your name and email address deleted, write to the support address shown on Google's sign-in screen for Fare Watch, or <a href="https://github.com/ankitkumarpal/fare-watch/issues/new">open an issue on GitHub</a>.</p>
+
+    <p><a href="./">Back to Fare Watch</a></p>
+  </article>
+</main>
+</body>
+</html>
