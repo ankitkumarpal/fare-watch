@@ -25,6 +25,13 @@ a { color: inherit; text-underline-offset: 3px; }
 .sign-row { display: flex; align-items: center; gap: 14px; padding-block: 16px; }
 .sign h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; flex: 1; }
 .sign :focus-visible { outline-color: var(--yellow); }
+.account { display: flex; align-items: center; gap: 12px; font-size: .9375rem; min-width: 0; }
+.account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account button { color: var(--sign-ink); background: transparent; border-color: currentColor; }
+.account button:hover { background: rgb(255 255 255 / .12); }
+@media (max-width: 520px) { .account span { display: none; } }
+.signin { display: grid; gap: 14px; justify-items: start; max-width: 640px; }
+.google-button { min-height: 44px; }
 
 main { padding-block: 24px 40px; display: grid; gap: 28px; }
 main > * { min-width: 0; }

@@ -33,3 +33,9 @@ jobs:
       - name: Save prices
         if: always()
         run: bash tracker/save.sh
+      - name: Email the results
+        # The page's server emails each person their result. It sends nothing twice, so a repeat is harmless.
+        if: always()
+        run: curl -sS -m 90 -X POST "${PAGE_URL}api/notify" || echo "The page's server could not be reached; its daily run will catch up."
+        env:
+          PAGE_URL: ${{ vars.PAGE_URL || 'https://fare-watch-one.vercel.app/' }}

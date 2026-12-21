@@ -150,7 +150,10 @@ def parse_request(body):
     currency = fields.get("currency", "USD").upper()
     if not re.fullmatch(r"[A-Z]{3}", currency):
         raise CheckFailed("“Currency” needs a three-letter code, such as INR.")
-    return {"from": origin, "to": target, "depart": depart.isoformat(), "until": until.isoformat() if until else None,
+    # Who started the trip on the page: an opaque code, never a name or email address (this file is public).
+    account = fields.get("account", "").lower()
+    return {"account": account if re.fullmatch(r"[0-9a-f]{24}", account) else None,
+            "from": origin, "to": target, "depart": depart.isoformat(), "until": until.isoformat() if until else None,
             "return": back.isoformat() if back else None, "adults": int(adults),
             "cabin": choice("cabin", CABINS, "economy"), "stops": choice("stops", STOPS, "any"),
             "currency": currency, "daily": choice("daily alerts", ("yes", "no"), "yes") == "yes"}
@@ -435,8 +438,9 @@ STOP_HINT = "\n\nTo stop these alerts, reply **stop** or close this issue."
 
 
 def push_phone(watch, title, message):
+    """Phone alerts go to the repository owner's topic, so only for trips without an account (those are the owner's)."""
     topic = os.environ.get("NTFY_TOPIC", "").strip()
-    if not topic:
+    if not topic or (watch.get("trip") or {}).get("account"):
         return
     issue = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/issues/{watch['issue']}"
     body = {"topic": topic, "title": title, "message": message, "tags": ["airplane"], "click": page_url(),
@@ -489,7 +493,11 @@ def mark_closed(data, number):
 
 
 def run_check(data, issue, *, restart=False):
-    """Check one trip, record it, then tell its owner."""
+    """Check one trip, record it, then tell its owner.
+
+    Trips started by a signed-in person on the page are emailed by the page's server, which reads the saved
+    result. Only older trips, with no account, are told here, as a comment on their issue.
+    """
     number, day = issue["number"], today().isoformat()
     watch = data["watches"].setdefault(str(number), {"issue": number, "trip": None, "history": [],
                                                      "latest": None, "sellers": None, "problem": None})
@@ -502,7 +510,8 @@ def run_check(data, issue, *, restart=False):
             watch.update(history=[], latest=None, sellers=None)  # the trip was edited
         watch["trip"] = trip
         if date.fromisoformat(trip["until"] or trip["depart"]) < today():
-            say(number, "The departure date has passed, so alerts for this trip are off.")
+            if not trip["account"]:
+                say(number, "The departure date has passed, so alerts for this trip are off.")
             close(data, number)
             return
         previous = check_price(watch)
@@ -515,7 +524,8 @@ def run_check(data, issue, *, restart=False):
         return
 
     message = price_message(watch, previous)
-    say(number, message + (STOP_HINT if trip["daily"] else "\n\nReopen this issue to get this price every day."))
+    if not trip["account"]:
+        say(number, message + (STOP_HINT if trip["daily"] else "\n\nReopen this issue to get this price every day."))
     best = watch["latest"]["flights"][0]
     push_phone(watch, f"{trip['from']} to {trip['to']}: {money(best['price'], trip['currency'])}",
                f"{'Fly on ' + week_day(watch['latest']['fly']) + '. ' if trip['until'] else ''}{', '.join(best['airlines'])}, {in_sentence(nice_stops(best))}. {change_line(watch, previous)}")
@@ -527,7 +537,8 @@ def report_problem(watch, number, reason, day):
     already_told = (watch["problem"] or {}).get("date") == day and watch["problem"]["text"] == reason
     watch["problem"] = {"date": day, "at": now_iso(), "text": reason}
     if not already_told:
-        say(number, f"**Today's price check did not work.** {reason}{STOP_HINT}")
+        if not (watch["trip"] or {}).get("account"):
+            say(number, f"**Today's price check did not work.** {reason}{STOP_HINT}")
         push_phone(watch, "Flight price check did not work", re.sub(r"\*", "", reason))
 
 

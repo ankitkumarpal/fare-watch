@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Fare Watch</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -14,13 +14,25 @@
   <div class="wrap sign-row">
     <img src="icon.svg" alt="" width="44" height="44">
     <h1>Fare Watch</h1>
+    <div id="account" class="account" hidden>
+      <span id="who"></span>
+      <button type="button" id="sign-out" class="quiet">Sign out</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <p id="notice" class="notice" role="status" hidden></p>
 
-  <form id="trip-form" class="panel" novalidate>
+  <section id="signin" class="panel signin" aria-labelledby="signin-title" hidden>
+    <h2 id="signin-title">Sign in to compare fares</h2>
+    <p>Sign in with your Google account to search flights and get the lowest price by email every day.</p>
+    <div id="google-button" class="google-button"></div>
+    <p id="signin-problem" class="error" role="alert" hidden></p>
+    <p class="hint">Fare Watch uses your name and email address only to send you your alerts. Routes and prices are kept in a public GitHub repository, without your name or email address.</p>
+  </section>
+
+  <form id="trip-form" class="panel" novalidate hidden>
     <h2>Where are you flying?</h2>
     <p id="form-error" class="error" role="alert" hidden></p>
     <fieldset class="modes">
@@ -85,7 +97,7 @@
     <p class="hint">Prices appear below in about a minute.</p>
   </form>
 
-  <section aria-labelledby="trips-title">
+  <section id="trips-area" aria-labelledby="trips-title" hidden>
     <div class="trips-head">
       <h2 id="trips-title">Your trips</h2>
       <button type="button" id="refresh" class="quiet">Refresh</button>

@@ -5,9 +5,15 @@
   "installCommand": "",
   "outputDirectory": "site",
   "functions": {
-    "api/trips.py": {
-      "includeFiles": "tracker/**",
-      "maxDuration": 30
+    "api/*.py": {
+      "includeFiles": "{server,tracker}/**",
+      "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/notify",
+      "schedule": "20 9 * * *"
+    }
+  ]
 }

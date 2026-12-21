@@ -10,33 +10,25 @@ const MAX_RANGE_DAYS = 60;
 const WAIT_MS = 6 * 60 * 1000;      // a first check normally finishes well within this
 
 const $ = (id) => document.getElementById(id);
-let preview = false, repo = "";      // preview: opened without the server, showing sample data
+let preview = false;                 // opened without the server, showing sample data
 let fresh = new Map();               // trips this page just changed, newer than the list may be
 let rechecking = new Map();          // trip number -> when its alerts were restarted here
 let pollTimer = null, pollUntil = 0, lastRefresh = 0, drawn = "", opened = new Set(), views = {};
 
 /* ---------- Talking to the server ---------- */
 
-async function api(method = "GET", body) {
-  const res = await fetch("/api/trips", { method, cache: "no-store", body: body && JSON.stringify(body),
+async function api(path, method = "GET", body) {
+  const res = await fetch(path, { method, cache: "no-store", body: body && JSON.stringify(body),
     headers: body ? { "Content-Type": "application/json" } : {} });
   const answer = await res.json().catch(() => null);
   if (res.ok && answer) return answer;
-  throw Object.assign(new Error(answer?.error || "The server is not answering right now. Try again in a minute."), { status: answer ? 0 : res.status });
+  throw Object.assign(new Error(answer?.error || "The server is not answering right now. Try again in a minute."),
+    { status: res.status, fromServer: Boolean(answer) });
 }
 
 async function loadTrips() {
-  let data;
-  try {
-    data = await api();
-  } catch (err) {
-    if (repo || err.status !== 404) throw err;
-    preview = true;
-    showNotice("Preview with sample data. These are not real fares.");   // opened without the server
-    return (await fetch("sample.json")).json();
-  }
-  preview = false;
-  repo = data.repo;
+  if (preview) return (await fetch("sample.json")).json();
+  const data = await api("/api/trips");
   const found = new Map(data.issues.map((i) => [i.number, i]));
   for (const [number, issue] of fresh) {
     if (!found.has(number) || found.get(number).updated_at < issue.updated_at) found.set(number, issue);
@@ -263,7 +255,7 @@ async function startTrip(trip) {
   const button = $("trip-form").querySelector(".primary");
   button.disabled = true;
   try {
-    const issue = await api("POST", trip);
+    const issue = await api("/api/trips", "POST", trip);
     fresh.set(issue.number, issue);
     opened.add(`f${issue.number}`);      // show the fares without another click
     showNotice("");
@@ -277,7 +269,7 @@ async function startTrip(trip) {
 }
 
 async function switchAlerts(issue, on) {
-  const changed = await api("PATCH", { number: issue.number, open: on });
+  const changed = await api("/api/trips", "PATCH", { number: issue.number, open: on });
   fresh.set(issue.number, changed);
   if (on) rechecking.set(issue.number, changed.updated_at);
   $("live").textContent = on ? "Alerts are on." : "Alerts are stopped.";
@@ -478,7 +470,7 @@ function tripCard(issue, watch) {
     if (!watch?.problem) {
       const late = Date.now() - new Date(issue.updated_at || issue.created_at) > WAIT_MS;
       card.append(el("p", { className: "waiting" }, late
-        ? ["This is taking longer than usual. ", el("a", { href: `https://github.com/${repo}/actions`, target: "_blank", rel: "noopener" }, "See what happened on GitHub"), "."]
+        ? "This is taking longer than usual. Press Refresh in a few minutes."
         : "Looking up fares. This usually takes about a minute."));
       if (!late) card.append(el("div", { className: "progress" }));
     }
@@ -513,6 +505,7 @@ function tripCard(issue, watch) {
 async function refresh() {
   let data;
   try { data = await loadTrips(); } catch (err) {
+    if (err.status === 401) { showSignIn(); return false; }
     showNotice(err instanceof TypeError ? "Your trips could not be loaded. Check your connection and refresh." : err.message);
     return false;
   }
@@ -530,7 +523,7 @@ async function refresh() {
   const searches = on.reduce((sum, i) => sum + SEARCHES_PER_ALERT * (data.watches[i.number]?.trip?.until ? 2 : 1), 0);
   $("trips").replaceChildren(...(trips.length ? trips.map((i) => tripCard(i, data.watches[i.number]))
     : [el("p", { className: "panel empty" }, el("b", {}, "No trips yet"), "Enter a route above to see fares and start a daily alert.")]));
-  $("quota").textContent = `${active} daily alert${active === 1 ? " uses" : "s use"} roughly ${searches} of the ${FREE_SEARCHES} searches a month on SerpApi’s free plan.`;
+  $("quota").textContent = `Your ${active === 1 ? "daily alert uses" : `${active} daily alerts use`} roughly ${searches} searches a month. Everyone using Fare Watch shares ${FREE_SEARCHES} free searches a month.`;
   $("quota").hidden = !active;
   return waiting;
 }
@@ -547,6 +540,89 @@ async function poll() {
   else if (!waiting) $("live").textContent = "Prices are ready.";
 }
 
+/* ---------- Signing in ---------- */
+
+let clientId = null;
+
+function showApp(person) {
+  $("signin").hidden = true;
+  $("trip-form").hidden = $("trips-area").hidden = false;
+  $("account").hidden = !person;
+  if (person) $("who").textContent = person.name;
+}
+
+function showSignIn(problem = "") {
+  clearTimeout(pollTimer);
+  $("trip-form").hidden = $("trips-area").hidden = $("account").hidden = true;
+  $("signin").hidden = false;
+  showNotice("");
+  $("signin-problem").textContent = problem || (clientId ? "" : "Sign-in is not set up yet. Try again later.");
+  $("signin-problem").hidden = !$("signin-problem").textContent;
+  if (clientId) drawGoogleButton();
+}
+
+function loadGoogle() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  return new Promise((done, fail) => {
+    const script = el("script", { src: "https://accounts.google.com/gsi/client", async: true });
+    script.addEventListener("load", done);
+    script.addEventListener("error", () => fail(new Error("Google sign-in could not be loaded. Check your connection and refresh the page.")));
+    document.head.append(script);
+  });
+}
+
+async function drawGoogleButton() {
+  try {
+    await loadGoogle();
+  } catch (err) {
+    $("signin-problem").textContent = err.message;
+    $("signin-problem").hidden = false;
+    return;
+  }
+  google.accounts.id.initialize({ client_id: clientId, callback: signIn, ux_mode: "popup", auto_select: false, context: "signin" });
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  google.accounts.id.renderButton($("google-button"), { type: "standard", theme: dark ? "filled_black" : "outline",
+    size: "large", text: "signin_with", shape: "rectangular", logo_alignment: "left", width: 260 });
+}
+
+async function signIn({ credential }) {
+  try {
+    const { person } = await api("/api/session", "POST", { credential });
+    showApp(person);
+    if (await refresh()) startPolling();
+  } catch (err) {
+    showSignIn(err instanceof TypeError ? "The server could not be reached. Check your connection and try again." : err.message);
+  }
+}
+
+async function start() {
+  let session;
+  try {
+    session = await api("/api/session");
+  } catch (err) {
+    if (err.status === 404 && !err.fromServer) {      // opened without the server: show the sample
+      preview = true;
+      showApp(null);
+      showNotice("Preview with sample data. These are not real fares.");
+      if (await refresh()) startPolling();
+      return;
+    }
+    showNotice(err instanceof TypeError ? "The server could not be reached. Check your connection and refresh." : err.message);
+    return;
+  }
+  clientId = session.client_id;
+  if (!session.person) return showSignIn();
+  showApp(session.person);
+  if (await refresh()) startPolling();
+}
+
+$("sign-out").addEventListener("click", async () => {
+  $("sign-out").disabled = true;
+  try { await api("/api/session", "DELETE"); } catch { /* the page forgets the person either way */ }
+  window.google?.accounts?.id?.disableAutoSelect();
+  location.reload();
+});
+
 setUpForm();
 $("refresh").addEventListener("click", async () => {
   $("refresh").disabled = true;
@@ -557,4 +633,4 @@ $("refresh").addEventListener("click", async () => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !preview && Date.now() - lastRefresh > 60000) refresh();
 });
-if (await refresh()) startPolling();
+start();
