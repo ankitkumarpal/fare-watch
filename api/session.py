@@ -5,7 +5,6 @@
   DELETE  sign out
 """
 
-import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,7 +19,7 @@ def who(person):
 
 class handler(core.Handler):
     def do_GET(self):
-        self.answer(lambda headers: {"client_id": os.environ.get("GOOGLE_CLIENT_ID", "").strip() or None,
+        self.answer(lambda headers: {"client_id": core.google_client_id(),
                                      "person": who(core.signed_in(self.headers))})
 
     def do_POST(self):

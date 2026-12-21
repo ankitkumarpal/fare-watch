@@ -139,7 +139,7 @@ class ServerTest(unittest.TestCase):
         flights.today = lambda: datetime(2030, 1, 1).date()
         mail.smtplib.SMTP_SSL, core._key = FakeSMTP, None
         os.environ.update(FARE_WATCH_TOKEN="secret-token", VERCEL_GIT_REPO_OWNER="Owner", VERCEL_GIT_REPO_SLUG="fares",
-                          FLIGHT_USERS="", GOOGLE_CLIENT_ID="client-1", GMAIL_ADDRESS="owner@gmail.com",
+                          FLIGHT_USERS="", GOOGLE_CLIENT_ID="123-abc.apps.googleusercontent.com", GMAIL_ADDRESS="owner@gmail.com",
                           GMAIL_APP_PASSWORD="abcd efgh ijkl mnop", PAGE_URL="https://fares.example/", SMTP_PORT="465")
         os.environ.pop("ACCOUNTS_REPO", None)
         self.cookies = {}
@@ -173,7 +173,7 @@ class ServerTest(unittest.TestCase):
     def google(self, who, email=None, **changes):
         """Sign `who` in, as Google would confirm it."""
         credential = f"credential-{who}-" + "x" * 30
-        self.world.people[credential] = {"aud": "client-1", "iss": "https://accounts.google.com", "sub": f"sub-{who}",
+        self.world.people[credential] = {"aud": "123-abc.apps.googleusercontent.com", "iss": "https://accounts.google.com", "sub": f"sub-{who}",
                                          "email": email or f"{who}@gmail.com", "email_verified": "true",
                                          "exp": str(int(time.time()) + 3600), "given_name": who.title(), **changes}
         return self.ask("session", "POST", {"credential": credential}, who=who)
@@ -194,7 +194,7 @@ class ServerTest(unittest.TestCase):
     # ------------------------------------------------------------ sign-in
 
     def test_sign_in_and_out(self):
-        self.assertEqual(self.ask("session"), (200, {"client_id": "client-1", "person": None}))
+        self.assertEqual(self.ask("session"), (200, {"client_id": "123-abc.apps.googleusercontent.com", "person": None}))
         status, answer = self.google("asha")
         self.assertEqual((status, answer["person"]), (200, {"name": "Asha", "email": "asha@gmail.com"}))
         for flag in ("HttpOnly", "Secure", "SameSite=Lax", "Max-Age=2592000"):
@@ -204,6 +204,12 @@ class ServerTest(unittest.TestCase):
         self.assertEqual([a["email"] for a in accounts.values()], ["asha@gmail.com"])
         self.assertEqual(self.ask("session", "DELETE", who="asha")[1], {"person": None})
         self.assertEqual(self.ask("trips", who="asha")[0], 401)
+
+    def test_a_client_secret_is_never_handed_out(self):
+        os.environ["GOOGLE_CLIENT_ID"] = "GOCSPX-" + "s" * 28
+        self.assertEqual(self.ask("session")[1]["client_id"], None)
+        self.assertIn("ends in .apps.googleusercontent.com", self.google("asha")[1]["error"])
+        self.assertNotIn("GOCSPX", json.dumps(self.google("asha")[1]))
 
     def test_google_must_confirm_the_sign_in(self):
         for changes in ({"aud": "someone-else"}, {"email_verified": "false"}, {"exp": "1"}, {"iss": "evil.example"}):
@@ -225,7 +231,7 @@ class ServerTest(unittest.TestCase):
     def test_setup_problems_say_what_to_fix(self):
         os.environ["GOOGLE_CLIENT_ID"] = ""
         self.assertIn("GOOGLE_CLIENT_ID", self.google("asha")[1]["error"])
-        os.environ["GOOGLE_CLIENT_ID"] = "client-1"
+        os.environ["GOOGLE_CLIENT_ID"] = "123-abc.apps.googleusercontent.com"
         del self.world.private["secret.json"]
         self.assertIn("private store", self.google("asha")[1]["error"])
         os.environ["FARE_WATCH_TOKEN"] = ""

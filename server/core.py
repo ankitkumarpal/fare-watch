@@ -123,6 +123,12 @@ def account_id(google_sub):
     return sign("account", google_sub, 24)
 
 
+def google_client_id():
+    """The page's Google client ID, which is public. Anything else (such as the client secret) is never handed out."""
+    value = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    return value if re.fullmatch(r"[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com", value) else None
+
+
 def owner_email():
     return os.environ.get("GMAIL_ADDRESS", "").strip().lower()
 
@@ -146,9 +152,10 @@ def belongs_to(issue, person):
 
 def verify_google(credential):
     """Check a Google sign-in with Google itself. Returns the person, or raises Refused."""
-    client = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    client = google_client_id()
     if not client:
-        raise Refused(503, "Google sign-in is not set up yet: GOOGLE_CLIENT_ID is missing in Vercel.")
+        raise Refused(503, "Google sign-in is not set up yet: GOOGLE_CLIENT_ID in Vercel must be the Client ID, "
+                           "which ends in .apps.googleusercontent.com.")
     if not isinstance(credential, str) or not re.fullmatch(r"[\w.-]{20,4096}", credential):
         raise Refused(400, "That sign-in could not be read. Try again.")
     try:
