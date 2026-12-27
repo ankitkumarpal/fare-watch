@@ -1549,44 +1549,18 @@
      "price": 8484,
      "airline": "IndiGo",
      "fly": "2026-12-30"
+    },
+    {
+     "date": "2026-12-27",
+     "price": 8596,
+     "airline": "Air India Express",
+     "fly": "2026-12-31"
     }
    ],
    "latest": {
-    "checked": "2026-12-26T08:59:46Z",
-    "price": 8484,
+    "checked": "2026-12-27T09:23:09Z",
+    "price": 8596,
     "flights": [
-     {
-      "price": 8484,
-      "airlines": [
-       "IndiGo"
-      ],
-      "numbers": [
-       "6E 6438"
-      ],
-      "from": "CCU",
-      "departs": "2026-12-30 05:05",
-      "to": "BLR",
-      "arrives": "2026-12-30 07:40",
-      "minutes": 155,
-      "stops": 0,
-      "via": []
-     },
-     {
-      "price": 8484,
-      "airlines": [
-       "IndiGo"
-      ],
-      "numbers": [
-       "6E 771"
-      ],
-      "from": "CCU",
-      "departs": "2026-12-30 06:00",
-      "to": "BLR",
-      "arrives": "2026-12-30 08:40",
-      "minutes": 160,
-      "stops": 0,
-      "via": []
-     },
      {
       "price": 8596,
       "airlines": [
@@ -1596,25 +1570,9 @@
        "IX 2794"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 06:20",
+      "departs": "2026-12-31 06:20",
       "to": "BLR",
-      "arrives": "2026-12-30 09:10",
-      "minutes": 170,
-      "stops": 0,
-      "via": []
-     },
-     {
-      "price": 8596,
-      "airlines": [
-       "Air India Express"
-      ],
-      "numbers": [
-       "IX 1382"
-      ],
-      "from": "CCU",
-      "departs": "2026-12-30 20:40",
-      "to": "BLR",
-      "arrives": "2026-12-30 23:30",
+      "arrives": "2026-12-31 09:10",
       "minutes": 170,
       "stops": 0,
       "via": []
@@ -1625,45 +1583,29 @@
        "IndiGo"
       ],
       "numbers": [
-       "6E 573"
+       "6E 6438"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 22:40",
+      "departs": "2026-12-31 05:05",
       "to": "BLR",
-      "arrives": "2026-12-31 01:20",
+      "arrives": "2026-12-31 07:40",
+      "minutes": 155,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 8799,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 771"
+      ],
+      "from": "CCU",
+      "departs": "2026-12-31 06:00",
+      "to": "BLR",
+      "arrives": "2026-12-31 08:40",
       "minutes": 160,
-      "stops": 0,
-      "via": []
-     },
-     {
-      "price": 8799,
-      "airlines": [
-       "IndiGo"
-      ],
-      "numbers": [
-       "6E 6314"
-      ],
-      "from": "CCU",
-      "departs": "2026-12-30 21:05",
-      "to": "BLR",
-      "arrives": "2026-12-30 23:50",
-      "minutes": 165,
-      "stops": 0,
-      "via": []
-     },
-     {
-      "price": 8799,
-      "airlines": [
-       "IndiGo"
-      ],
-      "numbers": [
-       "6E 496"
-      ],
-      "from": "CCU",
-      "departs": "2026-12-30 08:15",
-      "to": "BLR",
-      "arrives": "2026-12-30 11:10",
-      "minutes": 175,
       "stops": 0,
       "via": []
      },
@@ -1673,13 +1615,45 @@
        "Akasa Air"
       ],
       "numbers": [
-       "QP 1564"
+       "QP 1261"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 20:25",
+      "departs": "2026-12-31 05:25",
       "to": "BLR",
-      "arrives": "2026-12-30 23:15",
-      "minutes": 170,
+      "arrives": "2026-12-31 08:10",
+      "minutes": 165,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9114,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 496"
+      ],
+      "from": "CCU",
+      "departs": "2026-12-31 08:15",
+      "to": "BLR",
+      "arrives": "2026-12-31 11:10",
+      "minutes": 175,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 9219,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 573"
+      ],
+      "from": "CCU",
+      "departs": "2026-12-31 22:40",
+      "to": "BLR",
+      "arrives": "2027-01-01 01:20",
+      "minutes": 160,
       "stops": 0,
       "via": []
      },
@@ -1692,26 +1666,26 @@
        "IX 1538"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 17:05",
+      "departs": "2026-12-31 17:05",
       "to": "BLR",
-      "arrives": "2026-12-30 19:45",
+      "arrives": "2026-12-31 19:45",
       "minutes": 160,
       "stops": 0,
       "via": []
      },
      {
-      "price": 9244,
+      "price": 9226,
       "airlines": [
-       "Akasa Air"
+       "Air India Express"
       ],
       "numbers": [
-       "QP 1261"
+       "IX 1382"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 05:25",
+      "departs": "2026-12-31 20:40",
       "to": "BLR",
-      "arrives": "2026-12-30 08:10",
-      "minutes": 165,
+      "arrives": "2026-12-31 23:30",
+      "minutes": 170,
       "stops": 0,
       "via": []
      },
@@ -1724,31 +1698,47 @@
        "QP 1265"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 18:25",
+      "departs": "2026-12-31 18:25",
       "to": "BLR",
-      "arrives": "2026-12-30 21:15",
+      "arrives": "2026-12-31 21:15",
       "minutes": 170,
       "stops": 0,
       "via": []
      },
      {
-      "price": 9534,
+      "price": 9486,
       "airlines": [
-       "IndiGo"
+       "Akasa Air"
       ],
       "numbers": [
-       "6E 6251"
+       "QP 1564"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 19:10",
+      "departs": "2026-12-31 20:25",
       "to": "BLR",
-      "arrives": "2026-12-30 21:50",
-      "minutes": 160,
+      "arrives": "2026-12-31 23:15",
+      "minutes": 170,
       "stops": 0,
       "via": []
      },
      {
-      "price": 9534,
+      "price": 9744,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6314"
+      ],
+      "from": "CCU",
+      "departs": "2026-12-31 21:05",
+      "to": "BLR",
+      "arrives": "2026-12-31 23:50",
+      "minutes": 165,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 10038,
       "airlines": [
        "IndiGo"
       ],
@@ -1756,15 +1746,31 @@
        "6E 386"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 09:45",
+      "departs": "2026-12-31 09:45",
       "to": "BLR",
-      "arrives": "2026-12-30 12:35",
+      "arrives": "2026-12-31 12:35",
       "minutes": 170,
       "stops": 0,
       "via": []
      },
      {
-      "price": 10038,
+      "price": 10584,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
+       "6E 6251"
+      ],
+      "from": "CCU",
+      "departs": "2026-12-31 19:10",
+      "to": "BLR",
+      "arrives": "2026-12-31 21:50",
+      "minutes": 160,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 11319,
       "airlines": [
        "IndiGo"
       ],
@@ -1772,15 +1778,15 @@
        "6E 455"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 13:45",
+      "departs": "2026-12-31 13:45",
       "to": "BLR",
-      "arrives": "2026-12-30 16:25",
+      "arrives": "2026-12-31 16:25",
       "minutes": 160,
       "stops": 0,
       "via": []
      },
      {
-      "price": 10038,
+      "price": 11319,
       "airlines": [
        "IndiGo"
       ],
@@ -1788,9 +1794,9 @@
        "6E 235"
       ],
       "from": "CCU",
-      "departs": "2026-12-30 12:15",
+      "departs": "2026-12-31 12:15",
       "to": "BLR",
-      "arrives": "2026-12-30 15:00",
+      "arrives": "2026-12-31 15:00",
       "minutes": 165,
       "stops": 0,
       "via": []
@@ -1801,12 +1807,12 @@
      7800,
      9600
     ],
-    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTMwagcIARIDQ0NVcgcIARIDQkxSQAFIAXABmAEC&tfu=EgIIAg",
-    "fly": "2026-12-30",
+    "link": "https://www.google.com/travel/flights?hl=en&gl=in&curr=INR&tfs=CBwQAhoeEgoyMDI2LTEyLTMxagcIARIDQ0NVcgcIARIDQkxSQAFIAXABmAEC&tfu=EgIIAg",
+    "fly": "2026-12-31",
     "days": [
      {
       "date": "2026-12-30",
-      "price": 8484
+      "price": 8799
      },
      {
       "date": "2026-12-31",
@@ -1814,23 +1820,23 @@
      },
      {
       "date": "2027-01-01",
-      "price": 8931
+      "price": 9226
      },
      {
       "date": "2027-01-02",
-      "price": 12802
+      "price": 14160
      },
      {
       "date": "2027-01-03",
-      "price": 12672
+      "price": 14462
      },
      {
       "date": "2027-01-04",
-      "price": 14049
+      "price": 13962
      },
      {
       "date": "2027-01-05",
-      "price": 11587
+      "price": 12562
      }
     ]
    },
@@ -1912,12 +1918,33 @@
      "date": "2026-12-26",
      "price": 9710,
      "airline": "IndiGo"
+    },
+    {
+     "date": "2026-12-27",
+     "price": 9610,
+     "airline": "Akasa Air"
     }
    ],
    "latest": {
-    "checked": "2026-12-26T08:59:41Z",
-    "price": 9710,
+    "checked": "2026-12-27T09:23:05Z",
+    "price": 9610,
     "flights": [
+     {
+      "price": 9610,
+      "airlines": [
+       "Akasa Air"
+      ],
+      "numbers": [
+       "QP 1301"
+      ],
+      "from": "BLR",
+      "departs": "2026-12-29 05:00",
+      "to": "DEL",
+      "arrives": "2026-12-29 07:55",
+      "minutes": 175,
+      "stops": 0,
+      "via": []
+     },
      {
       "price": 9710,
       "airlines": [
@@ -2141,22 +2168,6 @@
       "minutes": 175,
       "stops": 0,
       "via": []
-     },
-     {
-      "price": 9710,
-      "airlines": [
-       "IndiGo"
-      ],
-      "numbers": [
-       "6E 849"
-      ],
-      "from": "BLR",
-      "departs": "2026-12-29 08:00",
-      "to": "DEL",
-      "arrives": "2026-12-29 11:00",
-      "minutes": 180,
-      "stops": 0,
-      "via": []
      }
     ],
     "level": "typical",
@@ -2286,10 +2297,16 @@
      "price": 16968,
      "airline": "IndiGo",
      "fly": "2027-01-30"
+    },
+    {
+     "date": "2026-12-27",
+     "price": 16968,
+     "airline": "IndiGo",
+     "fly": "2027-01-30"
     }
    ],
    "latest": {
-    "checked": "2026-12-26T08:59:40Z",
+    "checked": "2026-12-27T09:23:04Z",
     "price": 16968,
     "flights": [
      {
@@ -2378,6 +2395,22 @@
        "IndiGo"
       ],
       "numbers": [
+       "6E 6314"
+      ],
+      "from": "CCU",
+      "departs": "2027-01-30 21:05",
+      "to": "BLR",
+      "arrives": "2027-01-30 23:50",
+      "minutes": 165,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 17598,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
        "6E 496"
       ],
       "from": "CCU",
@@ -2437,18 +2470,18 @@
       "via": []
      },
      {
-      "price": 18438,
+      "price": 19068,
       "airlines": [
        "IndiGo"
       ],
       "numbers": [
-       "6E 6314"
+       "6E 455"
       ],
       "from": "CCU",
-      "departs": "2027-01-30 21:05",
+      "departs": "2027-01-30 13:45",
       "to": "BLR",
-      "arrives": "2027-01-30 23:50",
-      "minutes": 165,
+      "arrives": "2027-01-30 16:25",
+      "minutes": 160,
       "stops": 0,
       "via": []
      },
@@ -2481,22 +2514,6 @@
       "to": "BLR",
       "arrives": "2027-01-30 15:00",
       "minutes": 165,
-      "stops": 0,
-      "via": []
-     },
-     {
-      "price": 19472,
-      "airlines": [
-       "Akasa Air"
-      ],
-      "numbers": [
-       "QP 1265"
-      ],
-      "from": "CCU",
-      "departs": "2027-01-30 18:25",
-      "to": "BLR",
-      "arrives": "2027-01-30 21:15",
-      "minutes": 170,
       "stops": 0,
       "via": []
      },
@@ -2647,10 +2664,16 @@
      "price": 16968,
      "airline": "IndiGo",
      "fly": "2027-01-30"
+    },
+    {
+     "date": "2026-12-27",
+     "price": 16968,
+     "airline": "IndiGo",
+     "fly": "2027-01-30"
     }
    ],
    "latest": {
-    "checked": "2026-12-26T08:59:40Z",
+    "checked": "2026-12-27T09:23:04Z",
     "price": 16968,
     "flights": [
      {
@@ -2739,6 +2762,22 @@
        "IndiGo"
       ],
       "numbers": [
+       "6E 6314"
+      ],
+      "from": "CCU",
+      "departs": "2027-01-30 21:05",
+      "to": "BLR",
+      "arrives": "2027-01-30 23:50",
+      "minutes": 165,
+      "stops": 0,
+      "via": []
+     },
+     {
+      "price": 17598,
+      "airlines": [
+       "IndiGo"
+      ],
+      "numbers": [
        "6E 496"
       ],
       "from": "CCU",
@@ -2798,18 +2837,18 @@
       "via": []
      },
      {
-      "price": 18438,
+      "price": 19068,
       "airlines": [
        "IndiGo"
       ],
       "numbers": [
-       "6E 6314"
+       "6E 455"
       ],
       "from": "CCU",
-      "departs": "2027-01-30 21:05",
+      "departs": "2027-01-30 13:45",
       "to": "BLR",
-      "arrives": "2027-01-30 23:50",
-      "minutes": 165,
+      "arrives": "2027-01-30 16:25",
+      "minutes": 160,
       "stops": 0,
       "via": []
      },
@@ -2842,22 +2881,6 @@
       "to": "BLR",
       "arrives": "2027-01-30 15:00",
       "minutes": 165,
-      "stops": 0,
-      "via": []
-     },
-     {
-      "price": 19472,
-      "airlines": [
-       "Akasa Air"
-      ],
-      "numbers": [
-       "QP 1265"
-      ],
-      "from": "CCU",
-      "departs": "2027-01-30 18:25",
-      "to": "BLR",
-      "arrives": "2027-01-30 21:15",
-      "minutes": 170,
       "stops": 0,
       "via": []
      },
@@ -2958,5 +2981,5 @@
    "open": true
   }
  },
- "updated": "2026-12-26T08:59:46Z"
+ "updated": "2026-12-27T09:23:10Z"
 }
